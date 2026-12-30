@@ -1,0 +1,19 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Rust
+core/target/
+
+# Claves y secretos
+*.pem.private
+.env
+
+# OpenCode local
+.opencode/node_modules/

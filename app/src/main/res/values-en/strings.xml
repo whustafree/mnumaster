@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">mnumaster</string>
+    <string name="drawer_title">All apps</string>
+    <string name="folder_empty">This folder is empty</string>
+    <string name="folder_other">Other</string>
+    <string name="search_hint">Search apps</string>
+</resources>
