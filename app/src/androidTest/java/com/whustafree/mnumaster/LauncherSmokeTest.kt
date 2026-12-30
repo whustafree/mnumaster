@@ -1,6 +1,7 @@
 package com.whustafree.mnumaster
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -27,6 +28,17 @@ class LauncherSmokeTest {
     @Test
     fun launcherShowsAtLeastOneFolderAfterLoadingApps() {
         rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+    }
+
+    @Test
+    fun themesDialogOffersNewThemeForm() {
+        val strings = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.onNodeWithText(strings.getString(R.string.themes_button)).performClick()
+        rule.onNodeWithText(strings.getString(R.string.new_theme)).performClick()
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithText(strings.getString(R.string.theme_opacity)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test

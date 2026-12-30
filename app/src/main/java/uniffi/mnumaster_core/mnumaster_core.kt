@@ -735,23 +735,39 @@ internal object IntegrityCheckingUniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_mnumaster_core_checksum_method_launcher_accept_proposal(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_active_theme(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_all_folders(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_apply_theme(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_ask(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_check_contrast(
     ): Int
-    external fun uniffi_mnumaster_core_checksum_method_launcher_export_backup(
+    external fun uniffi_mnumaster_core_checksum_method_launcher_export_state(
     ): Int
-    external fun uniffi_mnumaster_core_checksum_method_launcher_import_backup(
+    external fun uniffi_mnumaster_core_checksum_method_launcher_hidden_apps(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_import_state(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_list_folders(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_list_themes(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_move_app(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_reject_proposal(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_save_theme(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_search_apps(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_hidden(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_sync_apps(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_visible_apps(
     ): Int
     external fun uniffi_mnumaster_core_checksum_constructor_launcher_new(
     ): Int
@@ -784,23 +800,39 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_mnumaster_core_fn_method_launcher_accept_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
     ): Int
+    external fun uniffi_mnumaster_core_fn_method_launcher_active_theme(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_all_folders(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_apply_theme(`ptr`: Long,`themeId`: Long,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_ask(`ptr`: Long,`prompt`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_check_contrast(`ptr`: Long,`textArgb`: Int,`tintArgb`: Int,`opacity`: Float,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_mnumaster_core_fn_method_launcher_export_backup(`ptr`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_export_state(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_mnumaster_core_fn_method_launcher_import_backup(`ptr`: Long,`json`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_hidden_apps(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_import_state(`ptr`: Long,`json`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_list_folders(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_list_themes(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_move_app(`ptr`: Long,`packageName`: RustBuffer.ByValue,`folderKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_reject_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_save_theme(`ptr`: Long,`name`: RustBuffer.ByValue,`tintArgb`: Int,`opacity`: Float,`borderArgb`: Int,`textArgb`: Int,uniffi_out_err: Pointer, 
+    ): Long
     external fun uniffi_mnumaster_core_fn_method_launcher_search_apps(`ptr`: Long,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_hidden(`ptr`: Long,`packageName`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_sync_apps(`ptr`: Long,`apps`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_visible_apps(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_mnumaster_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -924,19 +956,34 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_accept_proposal() and 0xFFFF) != 28933) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_active_theme() and 0xFFFF) != 28794) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_all_folders() and 0xFFFF) != 52228) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_apply_theme() and 0xFFFF) != 16566) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_ask() and 0xFFFF) != 51932) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_check_contrast() and 0xFFFF) != 54454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_export_backup() and 0xFFFF) != 1179) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_export_state() and 0xFFFF) != 27561) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_import_backup() and 0xFFFF) != 16419) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_hidden_apps() and 0xFFFF) != 6727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_folders() and 0xFFFF) != 3191) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_import_state() and 0xFFFF) != 31196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_folders() and 0xFFFF) != 56945) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_themes() and 0xFFFF) != 27580) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_move_app() and 0xFFFF) != 20418) {
@@ -945,10 +992,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_reject_proposal() and 0xFFFF) != 53721) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_save_theme() and 0xFFFF) != 47442) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_search_apps() and 0xFFFF) != 27387) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_hidden() and 0xFFFF) != 64421) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_sync_apps() and 0xFFFF) != 12887) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_visible_apps() and 0xFFFF) != 47780) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_constructor_launcher_new() and 0xFFFF) != 25197) {
@@ -1406,6 +1462,15 @@ public interface LauncherInterface {
     
     fun `acceptProposal`(`id`: kotlin.ULong): kotlin.UInt
     
+    fun `activeTheme`(): GlassThemeView?
+    
+    /**
+     * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
+     */
+    fun `allFolders`(): List<FolderView>
+    
+    fun `applyTheme`(`themeId`: kotlin.ULong)
+    
     /**
      * Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
      */
@@ -1413,14 +1478,21 @@ public interface LauncherInterface {
     
     fun `checkContrast`(`textArgb`: kotlin.UInt, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float): ContrastResult
     
-    fun `exportBackup`(): kotlin.String
+    /**
+     * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
+     */
+    fun `exportState`(): kotlin.String
     
-    fun `importBackup`(`json`: kotlin.String)
+    fun `hiddenApps`(): List<AppInfo>
+    
+    fun `importState`(`json`: kotlin.String)
     
     /**
-     * Carpetas con al menos una app, con las apps ordenadas por nombre.
+     * Carpetas con al menos una app visible, con las apps ordenadas por nombre.
      */
     fun `listFolders`(): List<FolderView>
+    
+    fun `listThemes`(): List<GlassThemeView>
     
     /**
      * Mueve una app a una carpeta a mano. Queda como asignación manual.
@@ -1429,12 +1501,24 @@ public interface LauncherInterface {
     
     fun `rejectProposal`(`id`: kotlin.ULong)
     
+    /**
+     * Guarda un tema nuevo. Devuelve su id; `check_contrast` dice si el texto se lee bien.
+     */
+    fun `saveTheme`(`name`: kotlin.String, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float, `borderArgb`: kotlin.UInt, `textArgb`: kotlin.UInt): kotlin.ULong
+    
     fun `searchApps`(`query`: kotlin.String, `limit`: kotlin.UInt): List<AppInfo>
+    
+    fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
     
     /**
      * Sincroniza la lista de apps instaladas. Las nuevas entran en su carpeta automática.
      */
     fun `syncApps`(`apps`: List<AppInfo>): SyncSummary
+    
+    /**
+     * Todas las apps visibles, ordenadas por nombre (para el cajón).
+     */
+    fun `visibleApps`(): List<AppInfo>
     
     companion object
 }
@@ -1568,6 +1652,49 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     }
     
 
+    override fun `activeTheme`(): GlassThemeView? {
+            return FfiConverterOptionalTypeGlassThemeView.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_active_theme(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
+     */override fun `allFolders`(): List<FolderView> {
+            return FfiConverterSequenceTypeFolderView.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_all_folders(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(CoreException::class)override fun `applyTheme`(`themeId`: kotlin.ULong)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_apply_theme(
+        it,
+        
+        FfiConverterULong.lower(`themeId`),_status)
+}
+    }
+    
+    
+
     
     /**
      * Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
@@ -1602,11 +1729,27 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
-    @Throws(CoreException::class)override fun `exportBackup`(): kotlin.String {
+    /**
+     * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
+     */
+    @Throws(CoreException::class)override fun `exportState`(): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(CoreException) { _status ->
-    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_export_backup(
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_export_state(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `hiddenApps`(): List<AppInfo> {
+            return FfiConverterSequenceTypeAppInfo.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_hidden_apps(
         it,
         _status)
 }
@@ -1616,11 +1759,11 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
-    @Throws(CoreException::class)override fun `importBackup`(`json`: kotlin.String)
+    @Throws(CoreException::class)override fun `importState`(`json`: kotlin.String)
         = 
     callWithHandle {
     uniffiRustCallWithError(CoreException) { _status ->
-    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_import_backup(
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_import_state(
         it,
         
         FfiConverterString.lower(`json`),_status)
@@ -1631,12 +1774,25 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
 
     
     /**
-     * Carpetas con al menos una app, con las apps ordenadas por nombre.
+     * Carpetas con al menos una app visible, con las apps ordenadas por nombre.
      */override fun `listFolders`(): List<FolderView> {
             return FfiConverterSequenceTypeFolderView.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_list_folders(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `listThemes`(): List<GlassThemeView> {
+            return FfiConverterSequenceTypeGlassThemeView.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_list_themes(
         it,
         _status)
 }
@@ -1677,6 +1833,28 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     
 
+    
+    /**
+     * Guarda un tema nuevo. Devuelve su id; `check_contrast` dice si el texto se lee bien.
+     */
+    @Throws(CoreException::class)override fun `saveTheme`(`name`: kotlin.String, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float, `borderArgb`: kotlin.UInt, `textArgb`: kotlin.UInt): kotlin.ULong {
+            return FfiConverterULong.lift(
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_save_theme(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`tintArgb`),
+        FfiConverterFloat.lower(`opacity`),
+        FfiConverterUInt.lower(`borderArgb`),
+        FfiConverterUInt.lower(`textArgb`),_status)
+}
+    }
+    )
+    }
+    
+
     override fun `searchApps`(`query`: kotlin.String, `limit`: kotlin.UInt): List<AppInfo> {
             return FfiConverterSequenceTypeAppInfo.lift(
     callWithHandle {
@@ -1693,6 +1871,21 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_hidden(
+        it,
+        
+        FfiConverterString.lower(`packageName`),
+        FfiConverterBoolean.lower(`hidden`),_status)
+}
+    }
+    
+    
+
+    
     /**
      * Sincroniza la lista de apps instaladas. Las nuevas entran en su carpeta automática.
      */override fun `syncApps`(`apps`: List<AppInfo>): SyncSummary {
@@ -1703,6 +1896,22 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         it,
         
         FfiConverterSequenceTypeAppInfo.lower(`apps`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Todas las apps visibles, ordenadas por nombre (para el cajón).
+     */override fun `visibleApps`(): List<AppInfo> {
+            return FfiConverterSequenceTypeAppInfo.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_visible_apps(
+        it,
+        _status)
 }
     }
     )
@@ -1873,6 +2082,69 @@ public object FfiConverterTypeFolderView: FfiConverterRustBuffer<FolderView> {
             FfiConverterString.write(value.`key`, buf)
             FfiConverterString.write(value.`name`, buf)
             FfiConverterSequenceString.write(value.`packages`, buf)
+    }
+}
+
+
+
+data class GlassThemeView (
+    var `id`: kotlin.ULong
+    , 
+    var `name`: kotlin.String
+    , 
+    var `tintArgb`: kotlin.UInt
+    , 
+    var `opacity`: kotlin.Float
+    , 
+    var `borderArgb`: kotlin.UInt
+    , 
+    var `textArgb`: kotlin.UInt
+    , 
+    var `active`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGlassThemeView: FfiConverterRustBuffer<GlassThemeView> {
+    override fun read(buf: ByteBuffer): GlassThemeView {
+        return GlassThemeView(
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GlassThemeView) = (
+            FfiConverterULong.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`tintArgb`) +
+            FfiConverterFloat.allocationSize(value.`opacity`) +
+            FfiConverterUInt.allocationSize(value.`borderArgb`) +
+            FfiConverterUInt.allocationSize(value.`textArgb`) +
+            FfiConverterBoolean.allocationSize(value.`active`)
+    )
+
+    override fun write(value: GlassThemeView, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterUInt.write(value.`tintArgb`, buf)
+            FfiConverterFloat.write(value.`opacity`, buf)
+            FfiConverterUInt.write(value.`borderArgb`, buf)
+            FfiConverterUInt.write(value.`textArgb`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
     }
 }
 
@@ -2109,6 +2381,38 @@ public object FfiConverterOptionalInt: FfiConverterRustBuffer<kotlin.Int?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeGlassThemeView: FfiConverterRustBuffer<GlassThemeView?> {
+    override fun read(buf: ByteBuffer): GlassThemeView? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeGlassThemeView.read(buf)
+    }
+
+    override fun allocationSize(value: GlassThemeView?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeGlassThemeView.allocationSize(value)
+        }
+    }
+
+    override fun write(value: GlassThemeView?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeGlassThemeView.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeProposalView: FfiConverterRustBuffer<ProposalView?> {
     override fun read(buf: ByteBuffer): ProposalView? {
         if (buf.get().toInt() == 0) {
@@ -2215,6 +2519,34 @@ public object FfiConverterSequenceTypeFolderView: FfiConverterRustBuffer<List<Fo
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFolderView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGlassThemeView: FfiConverterRustBuffer<List<GlassThemeView>> {
+    override fun read(buf: ByteBuffer): List<GlassThemeView> {
+        val len = buf.getInt()
+        return List<GlassThemeView>(len) {
+            FfiConverterTypeGlassThemeView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GlassThemeView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGlassThemeView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GlassThemeView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGlassThemeView.write(it, buf)
         }
     }
 }

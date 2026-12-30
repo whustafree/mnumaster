@@ -1,7 +1,8 @@
+use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 use crate::ai::{self, Proposal};
-use crate::backup;
+use crate::backup::{self, BackupError, Snapshot, StoredTheme};
 use crate::classify::FolderType;
 use crate::folders::{AppEntry, Layout};
 use crate::search;
@@ -60,11 +61,68 @@ pub struct ContrastResult {
     pub suggested_text_argb: u32,
 }
 
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GlassThemeView {
+    pub id: u64,
+    pub name: String,
+    pub tint_argb: u32,
+    pub opacity: f32,
+    pub border_argb: u32,
+    pub text_argb: u32,
+    pub active: bool,
+}
+
 struct State {
     apps: Vec<AppEntry>,
     layout: Layout,
+    hidden: BTreeSet<String>,
+    themes: Vec<StoredTheme>,
+    active_theme: Option<u64>,
     pending: Vec<(u64, Proposal)>,
     next_id: u64,
+}
+
+impl State {
+    fn is_visible(&self, package: &str) -> bool {
+        !self.hidden.contains(package)
+    }
+
+    fn sorted_visible_apps(&self) -> Vec<&AppEntry> {
+        let mut sorted: Vec<&AppEntry> = self
+            .apps
+            .iter()
+            .filter(|a| self.is_visible(&a.package))
+            .collect();
+        sorted.sort_by_key(|a| a.label.to_lowercase());
+        sorted
+    }
+
+    fn next_theme_id(&self) -> u64 {
+        self.themes.iter().map(|t| t.id).max().unwrap_or(0) + 1
+    }
+
+    fn theme_view(&self, theme: &StoredTheme) -> GlassThemeView {
+        GlassThemeView {
+            id: theme.id,
+            name: theme.name.clone(),
+            tint_argb: theme.tint_argb,
+            opacity: theme.opacity,
+            border_argb: theme.border_argb,
+            text_argb: theme.text_argb,
+            active: self.active_theme == Some(theme.id),
+        }
+    }
+}
+
+fn default_themes() -> Vec<StoredTheme> {
+    vec![StoredTheme {
+        id: 1,
+        name: "Cristal oscuro".into(),
+        tint_argb: 0xFF1A_1F3B,
+        opacity: 0.7,
+        border_argb: 0x66FF_FFFF,
+        text_argb: 0xFFFF_FFFF,
+    }]
 }
 
 #[derive(uniffi::Object)]
@@ -112,6 +170,9 @@ impl Launcher {
             state: Mutex::new(State {
                 apps: Vec::new(),
                 layout: Layout::new(),
+                hidden: BTreeSet::new(),
+                themes: default_themes(),
+                active_theme: Some(1),
                 pending: Vec::new(),
                 next_id: 1,
             }),
@@ -123,6 +184,8 @@ impl Launcher {
         let mut state = lock(&self.state);
         let entries: Vec<AppEntry> = apps.into_iter().map(to_entry).collect();
         let report = state.layout.sync(&entries);
+        let installed: BTreeSet<String> = entries.iter().map(|a| a.package.clone()).collect();
+        state.hidden.retain(|p| installed.contains(p));
         state.apps = entries;
         SyncSummary {
             added: report.added.len() as u32,
@@ -130,32 +193,61 @@ impl Launcher {
         }
     }
 
+    /// Todas las apps visibles, ordenadas por nombre (para el cajón).
+    pub fn visible_apps(&self) -> Vec<AppInfo> {
+        let state = lock(&self.state);
+        state.sorted_visible_apps().into_iter().map(to_info).collect()
+    }
+
     pub fn search_apps(&self, query: String, limit: u32) -> Vec<AppInfo> {
         let state = lock(&self.state);
-        search::search(&query, &state.apps, limit as usize)
+        let visible: Vec<AppEntry> = state.apps.iter().filter(|a| state.is_visible(&a.package)).cloned().collect();
+        search::search(&query, &visible, limit as usize)
             .into_iter()
             .map(to_info)
             .collect()
     }
 
-    /// Carpetas con al menos una app, con las apps ordenadas por nombre.
+    /// Carpetas con al menos una app visible, con las apps ordenadas por nombre.
     pub fn list_folders(&self) -> Vec<FolderView> {
         let state = lock(&self.state);
-        let mut sorted: Vec<&AppEntry> = state.apps.iter().collect();
-        sorted.sort_by_key(|a| a.label.to_lowercase());
-        state
-            .layout
-            .non_empty_folders()
+        let sorted = state.sorted_visible_apps();
+        FolderType::ALL
+            .into_iter()
+            .filter_map(|folder| {
+                let packages: Vec<String> = sorted
+                    .iter()
+                    .filter(|a| state.layout.folder_of(&a.package) == Some(folder))
+                    .map(|a| a.package.clone())
+                    .collect();
+                (!packages.is_empty()).then(|| FolderView {
+                    key: folder.key().to_string(),
+                    name: folder.label_es().to_string(),
+                    packages,
+                })
+            })
+            .collect()
+    }
+
+    /// Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
+    pub fn all_folders(&self) -> Vec<FolderView> {
+        FolderType::ALL
             .into_iter()
             .map(|folder| FolderView {
                 key: folder.key().to_string(),
                 name: folder.label_es().to_string(),
-                packages: sorted
-                    .iter()
-                    .filter(|a| state.layout.folder_of(&a.package) == Some(folder))
-                    .map(|a| a.package.clone())
-                    .collect(),
+                packages: Vec::new(),
             })
+            .collect()
+    }
+
+    pub fn hidden_apps(&self) -> Vec<AppInfo> {
+        let state = lock(&self.state);
+        state
+            .apps
+            .iter()
+            .filter(|a| !state.is_visible(&a.package))
+            .map(to_info)
             .collect()
     }
 
@@ -172,10 +264,72 @@ impl Launcher {
         }
     }
 
+    pub fn set_hidden(&self, package_name: String, hidden: bool) -> Result<(), CoreError> {
+        let mut state = lock(&self.state);
+        if !state.apps.iter().any(|a| a.package == package_name) {
+            return Err(CoreError::NotFound {
+                detail: format!("app no instalada: {package_name}"),
+            });
+        }
+        if hidden {
+            state.hidden.insert(package_name);
+        } else {
+            state.hidden.remove(&package_name);
+        }
+        Ok(())
+    }
+
+    pub fn list_themes(&self) -> Vec<GlassThemeView> {
+        let state = lock(&self.state);
+        state.themes.iter().map(|t| state.theme_view(t)).collect()
+    }
+
+    /// Guarda un tema nuevo. Devuelve su id; `check_contrast` dice si el texto se lee bien.
+    pub fn save_theme(
+        &self,
+        name: String,
+        tint_argb: u32,
+        opacity: f32,
+        border_argb: u32,
+        text_argb: u32,
+    ) -> Result<u64, CoreError> {
+        if name.trim().is_empty() {
+            return Err(CoreError::InvalidInput { detail: "el tema necesita un nombre".into() });
+        }
+        let mut state = lock(&self.state);
+        let id = state.next_theme_id();
+        state.themes.push(StoredTheme {
+            id,
+            name: name.trim().to_string(),
+            tint_argb,
+            opacity: opacity.clamp(0.0, 1.0),
+            border_argb,
+            text_argb,
+        });
+        Ok(id)
+    }
+
+    pub fn apply_theme(&self, theme_id: u64) -> Result<(), CoreError> {
+        let mut state = lock(&self.state);
+        if state.themes.iter().any(|t| t.id == theme_id) {
+            state.active_theme = Some(theme_id);
+            Ok(())
+        } else {
+            Err(CoreError::NotFound { detail: format!("tema {theme_id} no existe") })
+        }
+    }
+
+    pub fn active_theme(&self) -> Option<GlassThemeView> {
+        let state = lock(&self.state);
+        let id = state.active_theme?;
+        state.themes.iter().find(|t| t.id == id).map(|t| state.theme_view(t))
+    }
+
     /// Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
     pub fn ask(&self, prompt: String) -> Option<ProposalView> {
         let mut state = lock(&self.state);
-        let proposal = ai::propose(&prompt, &state.apps)?;
+        let visible: Vec<AppEntry> = state.apps.iter().filter(|a| state.is_visible(&a.package)).cloned().collect();
+        let proposal = ai::propose(&prompt, &visible)?;
         let id = state.next_id;
         state.next_id += 1;
         let view = ProposalView {
@@ -195,9 +349,7 @@ impl Launcher {
             .pending
             .iter()
             .position(|(pid, _)| *pid == id)
-            .ok_or_else(|| CoreError::NotFound {
-                detail: format!("propuesta {id} no existe"),
-            })?;
+            .ok_or_else(|| CoreError::NotFound { detail: format!("propuesta {id} no existe") })?;
         let (_, proposal) = state.pending.remove(index);
         let State { layout, .. } = &mut *state;
         Ok(ai::apply(layout, &proposal) as u32)
@@ -208,9 +360,7 @@ impl Launcher {
         let before = state.pending.len();
         state.pending.retain(|(pid, _)| *pid != id);
         if state.pending.len() == before {
-            Err(CoreError::NotFound {
-                detail: format!("propuesta {id} no existe"),
-            })
+            Err(CoreError::NotFound { detail: format!("propuesta {id} no existe") })
         } else {
             Ok(())
         }
@@ -225,23 +375,111 @@ impl Launcher {
         }
     }
 
-    pub fn export_backup(&self) -> Result<String, CoreError> {
+    /// Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
+    pub fn export_state(&self) -> Result<String, CoreError> {
         let state = lock(&self.state);
-        backup::export(&state.layout).map_err(|_| CoreError::Storage {
-            detail: "no se pudo exportar la copia".into(),
+        let snapshot = Snapshot {
+            layout: state.layout.clone(),
+            themes: state.themes.clone(),
+            active_theme: state.active_theme,
+            hidden: state.hidden.iter().cloned().collect(),
+        };
+        backup::export(&snapshot).map_err(|_| CoreError::Storage {
+            detail: "no se pudo guardar el estado".into(),
         })
     }
 
-    pub fn import_backup(&self, json: String) -> Result<(), CoreError> {
-        let layout = backup::import(&json).map_err(|e| match e {
-            backup::BackupError::Invalid => CoreError::InvalidInput {
-                detail: "copia no válida".into(),
-            },
-            backup::BackupError::UnsupportedVersion(v) => CoreError::InvalidInput {
-                detail: format!("versión de copia no soportada: {v}"),
+    pub fn import_state(&self, json: String) -> Result<(), CoreError> {
+        let snapshot = backup::import(&json).map_err(|e| match e {
+            BackupError::Invalid => CoreError::InvalidInput { detail: "estado no válido".into() },
+            BackupError::UnsupportedVersion(v) => CoreError::InvalidInput {
+                detail: format!("versión de estado no soportada: {v}"),
             },
         })?;
-        lock(&self.state).layout = layout;
+        let mut state = lock(&self.state);
+        state.layout = snapshot.layout;
+        state.themes = if snapshot.themes.is_empty() { default_themes() } else { snapshot.themes };
+        state.active_theme = snapshot.active_theme.or(Some(1));
+        state.hidden = snapshot.hidden.into_iter().collect();
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn info(package: &str, label: &str) -> AppInfo {
+        AppInfo { package_name: package.into(), label: label.into(), android_category: None }
+    }
+
+    #[test]
+    fn hidden_apps_leave_folders_and_drawer() {
+        let launcher = Launcher::new();
+        launcher.sync_apps(vec![info("com.whatsapp", "WhatsApp"), info("com.acme", "Acme")]);
+        launcher.set_hidden("com.acme".into(), true).unwrap();
+        assert_eq!(launcher.visible_apps().len(), 1);
+        let folders = launcher.list_folders();
+        assert!(folders.iter().all(|f| !f.packages.contains(&"com.acme".to_string())));
+        launcher.set_hidden("com.acme".into(), false).unwrap();
+        assert_eq!(launcher.visible_apps().len(), 2);
+    }
+
+    #[test]
+    fn move_then_export_import_keeps_manual_folder() {
+        let launcher = Launcher::new();
+        launcher.sync_apps(vec![info("com.whatsapp", "WhatsApp")]);
+        launcher.move_app("com.whatsapp".into(), "games".into()).unwrap();
+        let json = launcher.export_state().unwrap();
+
+        let restored = Launcher::new();
+        restored.import_state(json).unwrap();
+        restored.sync_apps(vec![info("com.whatsapp", "WhatsApp")]);
+        let folders = restored.list_folders();
+        assert_eq!(folders.len(), 1);
+        assert_eq!(folders[0].key, "games");
+    }
+
+    #[test]
+    fn saved_theme_can_be_applied() {
+        let launcher = Launcher::new();
+        let id = launcher.save_theme("Azul".into(), 0xFF00_3366, 0.6, 0x88FF_FFFF, 0xFFFF_FFFF).unwrap();
+        launcher.apply_theme(id).unwrap();
+        let active = launcher.active_theme().unwrap();
+        assert_eq!(active.name, "Azul");
+        assert!(active.active);
+    }
+
+    #[test]
+    fn theme_needs_a_name_and_must_exist() {
+        let launcher = Launcher::new();
+        assert!(launcher.save_theme("  ".into(), 0, 0.5, 0, 0).is_err());
+        assert!(launcher.apply_theme(999).is_err());
+    }
+
+    #[test]
+    fn ai_proposal_only_changes_layout_when_accepted() {
+        let launcher = Launcher::new();
+        launcher.sync_apps(vec![info("com.airbnb.android", "Airbnb")]);
+        launcher.move_app("com.airbnb.android".into(), "games".into()).unwrap();
+
+        let proposal = launcher.ask("crea una carpeta para viajes".into()).unwrap();
+        assert_eq!(proposal.folder_key, "travel");
+        assert_eq!(proposal.packages, vec!["com.airbnb.android".to_string()]);
+        assert_eq!(launcher.list_folders()[0].key, "games");
+
+        assert_eq!(launcher.accept_proposal(proposal.id).unwrap(), 1);
+        assert_eq!(launcher.list_folders()[0].key, "travel");
+        assert!(launcher.accept_proposal(proposal.id).is_err());
+    }
+
+    #[test]
+    fn rejected_proposal_changes_nothing() {
+        let launcher = Launcher::new();
+        launcher.sync_apps(vec![info("com.airbnb.android", "Airbnb")]);
+        launcher.move_app("com.airbnb.android".into(), "games".into()).unwrap();
+        let proposal = launcher.ask("viajes".into()).unwrap();
+        launcher.reject_proposal(proposal.id).unwrap();
+        assert_eq!(launcher.list_folders()[0].key, "games");
     }
 }
