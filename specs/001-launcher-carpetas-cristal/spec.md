@@ -114,7 +114,7 @@ El usuario puede pedir al launcher que organice o busque apps con lenguaje natur
 - **FR-010**: El sistema DEBE crear copias de seguridad de carpetas, temas y ajustes, y restaurarlas.
 - **FR-011**: El sistema DEBE aceptar órdenes en lenguaje natural para organizar o buscar apps, y mostrar una propuesta que el usuario debe confirmar antes de aplicarla.
 - **FR-012**: El sistema DEBE soportar Android 14 (API 34), 15 (API 35), 16 (API 36) y 17 (API 37).
-- **FR-013**: El sistema NO DEBE enviar la lista de apps ni las carpetas del usuario a ningún servidor sin su consentimiento explícito. [NEEDS CLARIFICATION: ¿la IA se ejecuta en el dispositivo (sin envío de datos, funciona solo en algunos modelos) o se usa un servicio en la nube con consentimiento por cada uso?]
+- **FR-013**: El sistema NO DEBE enviar la lista de apps ni las carpetas del usuario a ningún servidor. La IA funciona en dos niveles: (1) modelo en el dispositivo cuando el teléfono lo soporta (Gemini Nano vía AICore); (2) motor de reglas local (palabras clave y categorías de Android) en todos los demás casos. Un servicio en la nube queda desactivado por defecto y solo se activa si el usuario lo enciende, mostrando antes de cada envío qué datos saldrán.
 - **FR-014**: El sistema DEBE funcionar sin conexión en todas las funciones excepto las de IA que requieran nube.
 - **FR-015**: El núcleo de categorías, ordenación, búsqueda y copias de seguridad DEBE estar escrito en Rust.
 
