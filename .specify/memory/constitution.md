@@ -22,10 +22,12 @@ Cada funcionalidad pública tiene su especificación en `.specify/`, y el README
 
 ## Restricciones del proyecto
 
-- **Plataforma:** Android nativo. Versión mínima soportada: Android 8.0 (API 26). Versión objetivo: la última estable de Android.
+- **Plataforma:** Android. Versiones soportadas: las últimas cuatro versiones estables, Android 14 (API 34), 15 (API 35), 16 (API 36) y 17 (API 37). Versión objetivo: Android 17 (API 37).
+- **Arquitectura:** Rust en el núcleo y Jetpack Compose en la interfaz. La lógica de categorías, ordenación, búsqueda y persistencia vive en una biblioteca Rust compartida, que se compila para Android con el NDK y se llama desde Kotlin mediante UniFFI. Compose se encarga de la pantalla de inicio, los cajones y las carpetas.
+- **Efecto cristal:** las carpetas usan desenfoque nativo de Android (`RenderEffect`, disponible desde Android 12) con capa translúcida y borde de luz. Todas las versiones soportadas lo tienen, así que no se necesitan alternativas.
 - **Idioma de la interfaz:** español por defecto, con inglés como segundo idioma. Todos los textos van en archivos de recursos, nunca escritos en el código.
 - **Tipo de proyecto:** proyecto personal de código abierto. Publicación en Google Play es opcional y se decide más adelante.
-- **Pila tecnológica sugerida:** Kotlin, Jetpack Compose para la interfaz, Room para la persistencia local de categorías y preferencias, y pruebas con JUnit y Compose UI Test. Cualquier desviación se justifica en el plan.
+- **Pruebas:** la lógica Rust se prueba con `cargo test`; la interfaz con Compose UI Test en emuladores de API 34 y API 37. Cualquier desviación de esta pila se justifica en el plan.
 
 ## Definición de "terminado"
 
@@ -33,7 +35,7 @@ Una funcionalidad o versión se considera lista cuando:
 
 1. Compila sin errores ni warnings nuevos.
 2. Pasa todas las pruebas unitarias y de interfaz.
-3. Funciona en un emulador de Android 8.0 y en uno de la última versión estable.
+3. Funciona en emuladores de Android 14 (API 34) y Android 17 (API 37), y la lógica Rust pasa `cargo test`.
 4. Cumple los principios de accesibilidad (tamaño de texto grande y lector de pantalla probados).
 5. No introduce envíos de datos a servidores externos (privacidad).
 6. Está documentada en el README y en su especificación.
