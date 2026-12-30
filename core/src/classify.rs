@@ -47,6 +47,10 @@ impl FolderType {
         }
     }
 
+    pub fn from_key(key: &str) -> Option<FolderType> {
+        FolderType::ALL.into_iter().find(|f| f.key() == key)
+    }
+
     pub fn label_es(self) -> &'static str {
         match self {
             FolderType::Communication => "Comunicación",

@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -54,8 +55,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-data class AppItem(val packageName: String, val label: String, val category: Int)
+import uniffi.mnumaster_core.AppInfo
+import uniffi.mnumaster_core.FolderView
+import uniffi.mnumaster_core.Launcher
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,29 +70,44 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun loadLauncherApps(pm: PackageManager): List<AppItem> {
+private data class LauncherState(
+    val folders: List<FolderView>,
+    val labels: Map<String, String>,
+)
+
+private fun loadLauncherApps(pm: PackageManager): List<AppInfo> {
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(intent, 0)
         .map { info ->
             val app = info.activityInfo.applicationInfo
-            AppItem(
+            AppInfo(
                 packageName = app.packageName,
                 label = info.loadLabel(pm).toString(),
-                category = app.category,
+                androidCategory = app.category.takeIf { it != ApplicationInfo.CATEGORY_UNDEFINED },
             )
         }
         .distinctBy { it.packageName }
-        .sortedBy { it.label.lowercase() }
 }
 
 @Composable
 private fun LauncherScreen() {
     val context = LocalContext.current
-    val apps by produceState(initialValue = emptyList<AppItem>()) {
-        value = withContext(Dispatchers.IO) { loadLauncherApps(context.packageManager) }
+    val launcher = remember { Launcher() }
+    DisposableEffect(launcher) {
+        onDispose { launcher.close() }
     }
-    val folders = remember(apps) { apps.groupBy { folderKeyFor(it.category) } }
-    var openFolder by remember { mutableStateOf<String?>(null) }
+
+    val state by produceState(initialValue = LauncherState(emptyList(), emptyMap())) {
+        value = withContext(Dispatchers.IO) {
+            val infos = loadLauncherApps(context.packageManager)
+            launcher.syncApps(infos)
+            LauncherState(
+                folders = launcher.listFolders(),
+                labels = infos.associate { it.packageName to it.label },
+            )
+        }
+    }
+    var openFolder by remember { mutableStateOf<FolderView?>(null) }
 
     Box(
         modifier = Modifier
@@ -105,21 +122,22 @@ private fun LauncherScreen() {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(folders.keys.toList()) { key ->
+            items(state.folders, key = { it.key }) { folder ->
                 FolderTile(
-                    name = folderNameFor(key),
-                    count = folders[key].orEmpty().size,
-                    onClick = { openFolder = key },
+                    name = folder.name,
+                    count = folder.packages.size,
+                    onClick = { openFolder = folder },
                 )
             }
         }
     }
 
-    openFolder?.let { key ->
+    openFolder?.let { folder ->
         Dialog(onDismissRequest = { openFolder = null }) {
             GlassPanel(
-                title = folderNameFor(key),
-                apps = folders[key].orEmpty(),
+                title = folder.name,
+                packages = folder.packages,
+                labels = state.labels,
                 onAppClick = { pkg ->
                     context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
                 },
@@ -153,7 +171,12 @@ private fun FolderTile(name: String, count: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun GlassPanel(title: String, apps: List<AppItem>, onAppClick: (String) -> Unit) {
+private fun GlassPanel(
+    title: String,
+    packages: List<String>,
+    labels: Map<String, String>,
+    onAppClick: (String) -> Unit,
+) {
     val context = LocalContext.current
     val wallpaper by produceState<ImageBitmap?>(initialValue = null) {
         value = withContext(Dispatchers.IO) {
@@ -189,7 +212,7 @@ private fun GlassPanel(title: String, apps: List<AppItem>, onAppClick: (String) 
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(text = title, color = Color.White, fontSize = 18.sp)
                 Spacer(Modifier.size(12.dp))
-                if (apps.isEmpty()) {
+                if (packages.isEmpty()) {
                     Text(text = stringResource(R.string.folder_empty), color = Color.White)
                 }
                 LazyVerticalGrid(
@@ -197,8 +220,12 @@ private fun GlassPanel(title: String, apps: List<AppItem>, onAppClick: (String) 
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(apps, key = { it.packageName }) { app ->
-                        AppCell(app = app, onClick = { onAppClick(app.packageName) })
+                    items(packages, key = { it }) { pkg ->
+                        AppCell(
+                            packageName = pkg,
+                            label = labels[pkg] ?: pkg,
+                            onClick = { onAppClick(pkg) },
+                        )
                     }
                 }
             }
@@ -207,12 +234,12 @@ private fun GlassPanel(title: String, apps: List<AppItem>, onAppClick: (String) 
 }
 
 @Composable
-private fun AppCell(app: AppItem, onClick: () -> Unit) {
+private fun AppCell(packageName: String, label: String, onClick: () -> Unit) {
     val context = LocalContext.current
-    val icon by produceState<ImageBitmap?>(initialValue = null, app.packageName) {
+    val icon by produceState<ImageBitmap?>(initialValue = null, packageName) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap()
+                context.packageManager.getApplicationIcon(packageName).toBitmap(96, 96).asImageBitmap()
             }.getOrNull()
         }
     }
@@ -222,27 +249,7 @@ private fun AppCell(app: AppItem, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(4.dp),
     ) {
-        icon?.let { Image(bitmap = it, contentDescription = app.label, modifier = Modifier.size(48.dp)) }
-        Text(text = app.label, color = Color.White, fontSize = 11.sp, textAlign = TextAlign.Center)
+        icon?.let { Image(bitmap = it, contentDescription = label, modifier = Modifier.size(48.dp)) }
+        Text(text = label, color = Color.White, fontSize = 11.sp, textAlign = TextAlign.Center)
     }
-}
-
-private fun folderKeyFor(category: Int): String = when (category) {
-    ApplicationInfo.CATEGORY_GAME -> "games"
-    ApplicationInfo.CATEGORY_SOCIAL -> "social"
-    ApplicationInfo.CATEGORY_IMAGE, ApplicationInfo.CATEGORY_VIDEO -> "photo"
-    ApplicationInfo.CATEGORY_PRODUCTIVITY -> "productivity"
-    ApplicationInfo.CATEGORY_MAPS -> "travel"
-    ApplicationInfo.CATEGORY_ACCESSIBILITY -> "tools"
-    else -> "other"
-}
-
-private fun folderNameFor(key: String): String = when (key) {
-    "games" -> "Juegos"
-    "social" -> "Redes sociales"
-    "photo" -> "Fotos y vídeo"
-    "productivity" -> "Productividad"
-    "travel" -> "Viajes"
-    "tools" -> "Herramientas"
-    else -> "Otras"
 }

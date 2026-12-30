@@ -98,6 +98,10 @@ impl Layout {
         self.assignments.get(package)
     }
 
+    pub fn folder_of(&self, package: &str) -> Option<FolderType> {
+        self.assignments.get(package).map(|a| a.folder)
+    }
+
     pub fn members(&self, folder: FolderType) -> Vec<&str> {
         self.assignments
             .iter()
