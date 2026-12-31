@@ -184,6 +184,7 @@ impl Launcher {
         let mut state = lock(&self.state);
         let entries: Vec<AppEntry> = apps.into_iter().map(to_entry).collect();
         let report = state.layout.sync(&entries);
+        state.layout.reclassify_auto(&entries);
         let installed: BTreeSet<String> = entries.iter().map(|a| a.package.clone()).collect();
         state.hidden.retain(|p| installed.contains(p));
         state.apps = entries;

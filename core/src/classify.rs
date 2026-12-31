@@ -84,40 +84,68 @@ pub struct Classification {
 const KEYWORDS: &[(FolderType, &[&str])] = &[
     (
         FolderType::Communication,
-        &["whatsapp", "telegram", "signal", "gmail", "mail", "messenger", "sms", "dialer", "teams", "slack", "zoom"],
+        &[
+            "whatsapp", "telegram", "signal", "gmail", "mail", "outlook", "messenger", "sms", "mms",
+            "dialer", "phone", "telefono", "teléfono", "teams", "slack", "zoom", "discord",
+            "line", "wechat", "skype", "chat", "mensaje", "mensajer", "contact",
+        ],
     ),
     (
         FolderType::Social,
-        &["instagram", "facebook", "tiktok", "twitter", "reddit", "threads", "snapchat", "linkedin", "pinterest"],
+        &[
+            "instagram", "facebook", "tiktok", "twitter", "x.android", "reddit", "threads",
+            "snapchat", "linkedin", "pinterest", "tumblr", "mastodon", "vk", "weibo",
+            "goodreels", "reels", "social", "redes",
+        ],
     ),
     (
         FolderType::Photo,
-        &["camera", "foto", "photo", "gallery", "galeria", "galería", "netflix", "prime video", "twitch"],
+        &[
+            "camera", "camara", "cámara", "foto", "photo", "gallery", "galeria", "galería",
+            "netflix", "prime video", "twitch", "disney", "hbo", "max", "youtube", "videoplayer",
+            "pocketfm", "spotify", "music", "musica", "música", "audio", "radio", "reproductor",
+        ],
     ),
-    (FolderType::Games, &["game", "juego", "minecraft", "clash", "roblox"]),
+    (FolderType::Games, &[
+        "game", "juego", "minecraft", "clash", "roblox", "epicgames", "lemuroid", "retrocat",
+        "play", "xgames", "tournament", "stacked", "tcg", "chess", "pubg", "candy", "king",
+    ]),
     (
         FolderType::Productivity,
-        &["docs", "sheets", "notion", "calendar", "calendario", "notes", "notas", "drive", "keep", "todoist", "office"],
+        &[
+            "docs", "sheets", "slides", "notion", "calendar", "calendario", "notes", "notas",
+            "drive", "keep", "todoist", "office", "wps", "moffice", "chatgpt", "openai",
+            "copilot", "gemini", "github", "gitlab", "computrabajo", "turnos", "glucora",
+            "browser", "chrome", "brave", "firefox", "edge", "duckduckgo", "webtoon",
+        ],
     ),
     (
         FolderType::Shopping,
-        &["amazon", "shop", "ebay", "mercado", "temu", "aliexpress", "zalando"],
+        &["amazon", "shop", "ebay", "mercado", "temu", "aliexpress", "zalando", "qoo", "liteapks", "store"],
     ),
     (
         FolderType::Finance,
-        &["bank", "banco", "wallet", "paypal", "revolut", "bbva", "santander", "finance", "bizum"],
+        &[
+            "bank", "banco", "wallet", "paypal", "revolut", "bbva", "santander", "itau",
+            "finance", "bizum", "pay", "pago", "cuenta", "tarjeta", "credit",
+        ],
     ),
     (
         FolderType::Health,
-        &["health", "salud", "fitness", "strava", "sleep", "calm", "pill", "runtastic"],
+        &["health", "salud", "fitness", "fitbit", "strava", "sleep", "calm", "pill", "runtastic", "sport", "deporte"],
     ),
     (
         FolderType::Travel,
-        &["uber", "airbnb", "booking", "flight", "vuelo", "trip", "waze", "tripadvisor", "maps"],
+        &["uber", "airbnb", "booking", "flight", "vuelo", "trip", "waze", "tripadvisor", "maps", "mapa", "viaje"],
     ),
     (
         FolderType::Tools,
-        &["settings", "ajustes", "calculator", "calculadora", "clock", "reloj", "files", "archivo", "vpn", "flashlight", "linterna"],
+        &[
+            "settings", "ajustes", "calculator", "calculadora", "clock", "reloj", "files",
+            "archivo", "explorer", "vpn", "flashlight", "linterna", "termux", "terminal",
+            "download", "descarga", "cleaner", "bateria", "battery", "earphone", "cast",
+            "chromecast", "simple", "app", "system", "sistema", "launcher",
+        ],
     ),
 ];
 
