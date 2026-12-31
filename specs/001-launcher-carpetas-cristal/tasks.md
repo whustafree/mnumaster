@@ -28,13 +28,13 @@
 - [x] T016 Campo de órdenes IA: propuesta con explicación y botones Aceptar/Rechazar; nada cambia sin aceptar (`ProposalDialog`)
 - [x] T017 Textos en español (`values/`) e inglés (`values-en/`). Los nombres de carpeta vienen en español desde el núcleo (pendiente traducirlos)
 - [x] T018 Compose UI Tests (3): carpetas visibles, abrir carpeta, selector de temas con formulario nuevo. Verificadas en API 34
-- [ ] T018b Compose UI Test en API 37: bloqueado en este PC. El emulador de Android 17 (`surfaceflinger` aborta con SIGABRT en `RegionSampling`, y después la app no puede cargar `MainActivity`, código -92). Android 14 funciona con el mismo APK. Pendiente probar en otro emulador o en un teléfono con Android 17
+- [x] T018b Compose UI Test en API 37: 3/3 en dispositivo real Motorola Edge 70 (Android 17). El emulador de API 37 de este PC sigue fallando (aborto de `surfaceflinger`), pero el código funciona en Android 17 real
 
 ## Fase 3 — Verificación
 
 - [x] T019 `cargo test` del núcleo: 28 pruebas OK
 - [x] T020 `cargo clippy --all-targets -- -D warnings` sin warnings
 - [x] T021a APK de depuración compila (`assembleDebug`) y se instala en emulador API 34
-- [x] T021b Pruebas de interfaz en API 35 y API 36: 3/3 en cada una; API 34: 3/3. API 37 bloqueada (ver T018b)
+- [x] T021b Pruebas de interfaz: 3/3 en API 34, 35, 36 y 37 (API 37 en dispositivo real)
 - [x] T022 Revisión de red: el manifiesto final de la app no pide permiso `INTERNET` (solo el permiso interno de receptores dinámicos). La app no puede abrir conexiones
 - [x] T023 Pruebas en Android 15 (API 35) y 16 (API 36): 3/3 en cada una
