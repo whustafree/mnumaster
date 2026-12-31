@@ -139,8 +139,9 @@ private fun ClockHeader(small: Boolean) {
             delay(30_000)
         }
     }
-    val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-    val date = SimpleDateFormat("EEEE, d 'de' MMMM", Locale.getDefault()).format(now)
+    val platformLocale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    val time = SimpleDateFormat("HH:mm", platformLocale).format(now)
+    val date = SimpleDateFormat("EEEE, d 'de' MMMM", platformLocale).format(now)
         .replaceFirstChar { it.uppercase() }
     val size = if (small) 52.sp else 80.sp
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -213,7 +214,6 @@ private fun FolderCluster(
         GlassBox(
             theme = theme,
             radius = 22.dp,
-            blurRadius = if (blur) 22f else 0f,
             modifier = Modifier.size(76.dp),
         ) {
             val preview = folder.packages.take(4)
@@ -278,7 +278,6 @@ private fun SmartSearchPill(theme: GlassThemeView?, onClick: () -> Unit) {
     GlassBox(
         theme = theme,
         radius = 28.dp,
-        blurRadius = 26f,
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)

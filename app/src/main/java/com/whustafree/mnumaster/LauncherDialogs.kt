@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -79,7 +80,6 @@ internal fun FolderSheet(
         GlassBox(
             theme = theme,
             radius = 32.dp,
-            blurRadius = 30f,
             tintOverride = GlassPalette.sheetTint(theme),
             modifier = Modifier
                 .fillMaxWidth()
@@ -146,7 +146,6 @@ internal fun DrawerSheet(
     GlassBox(
         theme = theme,
         radius = 0.dp,
-        blurRadius = 28f,
         tintOverride = GlassPalette.tint(theme).copy(alpha = 0.99f),
         modifier = Modifier
             .fillMaxSize()
@@ -478,10 +477,10 @@ internal fun ThemesSheet(
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var opacity by remember { mutableFloatStateOf(0.7f) }
-    var tint by remember { mutableStateOf(TINT_PRESETS[0]) }
+    var tint by remember { mutableLongStateOf(TINT_PRESETS[0].toLong()) }
     var textWhite by remember { mutableStateOf(true) }
     val text = if (textWhite) 0xFFFFFFFFu else 0xFF000000u
-    val check = launcher.checkContrast(text, tint.toUInt(), opacity)
+    val check = launcher.checkContrast(text, tint.toULong().toUInt(), opacity)
 
     Box(
         modifier = Modifier
@@ -546,7 +545,7 @@ internal fun ThemesSheet(
                                     .size(34.dp)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Color(preset.toInt()))
-                                    .clickable { tint = preset },
+                                    .clickable { tint = preset.toLong() },
                             )
                         }
                     }
@@ -562,7 +561,7 @@ internal fun ThemesSheet(
                     )
                     Button(onClick = {
                         if (name.isNotBlank()) {
-                            onSave(name, tint.toUInt(), opacity, 0x66FFFFFFu, if (check.passes) text else check.suggestedTextArgb)
+                            onSave(name, tint.toULong().toUInt(), opacity, 0x66FFFFFFu, if (check.passes) text else check.suggestedTextArgb)
                             creating = false
                             name = ""
                         }

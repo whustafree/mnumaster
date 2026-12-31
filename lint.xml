@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Un launcher necesita enumerar todas las apps instaladas para el cajón y las categorías.
+         Google Play permite QUERY_ALL_PACKAGES para la categoría de launchers. -->
+    <issue id="QueryAllPackagesPermission" severity="ignore" />
+</lint>

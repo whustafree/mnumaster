@@ -1,16 +1,13 @@
 package com.whustafree.mnumaster
 
-import android.Manifest
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.graphics.drawable.toDrawable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
@@ -40,16 +37,11 @@ import uniffi.mnumaster_core.ProposalView
 import uniffi.mnumaster_core.SettingsView
 
 class MainActivity : ComponentActivity() {
-    private val requestMedia = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window.setBackgroundDrawable(android.graphics.Color.TRANSPARENT.toDrawable())
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-        if (checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
-            requestMedia.launch(Manifest.permission.READ_MEDIA_IMAGES)
-        }
         setContent {
             MaterialTheme {
                 LauncherApp()

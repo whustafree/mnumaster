@@ -2,12 +2,10 @@
 <resources>
     <string name="app_name">mnumaster</string>
     <string name="drawer_title">Todas las apps</string>
-    <string name="folder_empty">Esta carpeta está vacía</string>
     <string name="search_hint">Buscar apps</string>
     <string name="ai_hint">Pide algo: crea una carpeta para viajes</string>
     <string name="ai_title">Propuesta de IA</string>
     <string name="ai_no_match">No entendí la orden. Prueba con un tipo de carpeta: viajes, juegos, compras…</string>
-    <string name="ask">Pedir</string>
     <string name="accept">Aceptar</string>
     <string name="reject">Rechazar</string>
     <string name="cancel">Cancelar</string>
@@ -20,7 +18,6 @@
     <string name="theme_opacity">Opacidad del cristal</string>
     <string name="theme_tint">Color del cristal</string>
     <string name="theme_text">Color del texto</string>
-    <string name="theme_name_required">Escribe un nombre para el tema</string>
     <string name="contrast_warning">Poco contraste: el texto puede no leerse. Se usará el color sugerido.</string>
     <string name="contrast_ok">Contraste correcto</string>
     <string name="hide_app">Ocultar app</string>
@@ -43,7 +40,6 @@
     <string name="folder_columns">Columnas de carpetas</string>
     <string name="glass_blur">Desenfoque de cristal</string>
     <string name="drawer_list">Cajón en lista</string>
-    <string name="categories">Categorías</string>
     <string name="edit_categories">Editar carpetas y categorías</string>
     <string name="rename_folder">Renombrar carpeta</string>
     <string name="hide_category">Ocultar categoría</string>

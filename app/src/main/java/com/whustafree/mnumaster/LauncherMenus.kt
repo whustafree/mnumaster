@@ -1,7 +1,7 @@
 package com.whustafree.mnumaster
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -285,7 +285,7 @@ internal fun AppOptionsSheet(
         MenuRow(stringResource(R.string.move_to), text, onMove)
         MenuRow(stringResource(R.string.hide_app), text, onHide)
         MenuRow(stringResource(R.string.app_info), text) {
-            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
             onDismiss()
         }
     }

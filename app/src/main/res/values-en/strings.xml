@@ -2,12 +2,10 @@
 <resources>
     <string name="app_name">mnumaster</string>
     <string name="drawer_title">All apps</string>
-    <string name="folder_empty">This folder is empty</string>
     <string name="search_hint">Search apps</string>
     <string name="ai_hint">Ask: create a folder for travel</string>
     <string name="ai_title">AI proposal</string>
     <string name="ai_no_match">I did not understand that. Try a folder type: travel, games, shopping…</string>
-    <string name="ask">Ask</string>
     <string name="accept">Accept</string>
     <string name="reject">Reject</string>
     <string name="cancel">Cancel</string>
@@ -20,7 +18,6 @@
     <string name="theme_opacity">Glass opacity</string>
     <string name="theme_tint">Glass color</string>
     <string name="theme_text">Text color</string>
-    <string name="theme_name_required">Enter a theme name</string>
     <string name="contrast_warning">Low contrast: the text may be hard to read. The suggested color will be used.</string>
     <string name="contrast_ok">Good contrast</string>
     <string name="hide_app">Hide app</string>
@@ -43,7 +40,6 @@
     <string name="folder_columns">Folder columns</string>
     <string name="glass_blur">Glass blur</string>
     <string name="drawer_list">List drawer</string>
-    <string name="categories">Categories</string>
     <string name="edit_categories">Edit folders and categories</string>
     <string name="rename_folder">Rename folder</string>
     <string name="hide_category">Hide category</string>
