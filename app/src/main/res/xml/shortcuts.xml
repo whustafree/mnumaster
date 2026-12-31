@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="drawer"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/apps_button"
+        android:shortcutLongLabel="@string/drawer_title">
+        <intent
+            android:action="com.whustafree.mnumaster.OPEN_DRAWER"
+            android:targetPackage="com.whustafree.mnumaster"
+            android:targetClass="com.whustafree.mnumaster.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="themes"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/themes_button"
+        android:shortcutLongLabel="@string/themes_button">
+        <intent
+            android:action="com.whustafree.mnumaster.OPEN_THEMES"
+            android:targetPackage="com.whustafree.mnumaster"
+            android:targetClass="com.whustafree.mnumaster.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/settings"
+        android:shortcutLongLabel="@string/settings">
+        <intent
+            android:action="com.whustafree.mnumaster.OPEN_SETTINGS"
+            android:targetPackage="com.whustafree.mnumaster"
+            android:targetClass="com.whustafree.mnumaster.MainActivity" />
+    </shortcut>
+</shortcuts>

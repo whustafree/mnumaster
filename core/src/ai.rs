@@ -45,7 +45,7 @@ pub fn propose(prompt: &str, apps: &[AppEntry]) -> Option<Proposal> {
     let explanation = format!(
         "Juntar {} app(s) en la carpeta «{}».",
         packages.len(),
-        folder.label_es()
+        folder.label("es")
     );
     Some(Proposal { folder, packages, explanation })
 }

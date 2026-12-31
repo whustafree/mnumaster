@@ -759,6 +759,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_move_app(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_persist_to(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_reject_proposal(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_rename_folder(
@@ -777,6 +779,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_setting(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_weather_city(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_settings(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_sync_apps(
@@ -784,6 +788,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_mnumaster_core_checksum_method_launcher_visible_apps(
     ): Int
     external fun uniffi_mnumaster_core_checksum_constructor_launcher_new(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_constructor_launcher_open(
     ): Int
     external fun ffi_mnumaster_core_uniffi_contract_version(
     ): Int
@@ -812,19 +818,21 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_mnumaster_core_fn_constructor_launcher_new(uniffi_out_err: Pointer, 
     ): Long
+    external fun uniffi_mnumaster_core_fn_constructor_launcher_open(`dbPath`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Long
     external fun uniffi_mnumaster_core_fn_method_launcher_accept_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun uniffi_mnumaster_core_fn_method_launcher_active_theme(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_mnumaster_core_fn_method_launcher_all_folders(`ptr`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_all_folders(`ptr`: Long,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_apply_theme(`ptr`: Long,`themeId`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_mnumaster_core_fn_method_launcher_ask(`ptr`: Long,`prompt`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_ask(`ptr`: Long,`prompt`: RustBuffer.ByValue,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_check_contrast(`ptr`: Long,`textArgb`: Int,`tintArgb`: Int,`opacity`: Float,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_mnumaster_core_fn_method_launcher_default_folder_name(`ptr`: Long,`folderKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_default_folder_name(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_export_state(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -832,11 +840,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_import_state(`ptr`: Long,`json`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_mnumaster_core_fn_method_launcher_list_folders(`ptr`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_mnumaster_core_fn_method_launcher_list_folders(`ptr`: Long,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_list_themes(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_move_app(`ptr`: Long,`packageName`: RustBuffer.ByValue,`folderKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_persist_to(`ptr`: Long,`dbPath`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_reject_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
     ): Unit
@@ -855,6 +865,8 @@ internal object UniffiLib {
     external fun uniffi_mnumaster_core_fn_method_launcher_set_hidden(`ptr`: Long,`packageName`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_setting(`ptr`: Long,`key`: RustBuffer.ByValue,`value`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_weather_city(`ptr`: Long,`city`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_settings(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -987,19 +999,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_active_theme() and 0xFFFF) != 28794) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_all_folders() and 0xFFFF) != 52228) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_all_folders() and 0xFFFF) != 29735) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_apply_theme() and 0xFFFF) != 16566) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_ask() and 0xFFFF) != 51932) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_ask() and 0xFFFF) != 47955) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_check_contrast() and 0xFFFF) != 54454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_default_folder_name() and 0xFFFF) != 31653) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_default_folder_name() and 0xFFFF) != 47250) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_export_state() and 0xFFFF) != 27561) {
@@ -1011,13 +1023,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_import_state() and 0xFFFF) != 31196) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_folders() and 0xFFFF) != 56945) {
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_folders() and 0xFFFF) != 6418) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_list_themes() and 0xFFFF) != 27580) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_move_app() and 0xFFFF) != 20418) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_persist_to() and 0xFFFF) != 28041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_reject_proposal() and 0xFFFF) != 53721) {
@@ -1047,6 +1062,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_setting() and 0xFFFF) != 19063) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_weather_city() and 0xFFFF) != 55373) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_settings() and 0xFFFF) != 35254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1057,6 +1075,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_constructor_launcher_new() and 0xFFFF) != 25197) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_constructor_launcher_open() and 0xFFFF) != 59727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1516,18 +1537,18 @@ public interface LauncherInterface {
     /**
      * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
      */
-    fun `allFolders`(): List<FolderView>
+    fun `allFolders`(`locale`: kotlin.String): List<FolderView>
     
     fun `applyTheme`(`themeId`: kotlin.ULong)
     
     /**
      * Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
      */
-    fun `ask`(`prompt`: kotlin.String): ProposalView?
+    fun `ask`(`prompt`: kotlin.String, `locale`: kotlin.String): ProposalView?
     
     fun `checkContrast`(`textArgb`: kotlin.UInt, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float): ContrastResult
     
-    fun `defaultFolderName`(`folderKey`: kotlin.String): kotlin.String
+    fun `defaultFolderName`(`folderKey`: kotlin.String, `locale`: kotlin.String): kotlin.String
     
     /**
      * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
@@ -1541,7 +1562,7 @@ public interface LauncherInterface {
     /**
      * Carpetas con al menos una app visible, con las apps ordenadas por nombre.
      */
-    fun `listFolders`(): List<FolderView>
+    fun `listFolders`(`locale`: kotlin.String): List<FolderView>
     
     fun `listThemes`(): List<GlassThemeView>
     
@@ -1549,6 +1570,11 @@ public interface LauncherInterface {
      * Mueve una app a una carpeta a mano. Queda como asignación manual.
      */
     fun `moveApp`(`packageName`: kotlin.String, `folderKey`: kotlin.String)
+    
+    /**
+     * Guarda el estado completo en la base SQLite.
+     */
+    fun `persistTo`(`dbPath`: kotlin.String)
     
     fun `rejectProposal`(`id`: kotlin.ULong)
     
@@ -1570,6 +1596,8 @@ public interface LauncherInterface {
     fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
     
     fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
+    
+    fun `setWeatherCity`(`city`: kotlin.String)
     
     fun `settings`(): SettingsView
     
@@ -1731,13 +1759,14 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     /**
      * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
-     */override fun `allFolders`(): List<FolderView> {
+     */override fun `allFolders`(`locale`: kotlin.String): List<FolderView> {
             return FfiConverterSequenceTypeFolderView.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_all_folders(
         it,
-        _status)
+        
+        FfiConverterString.lower(`locale`),_status)
 }
     }
     )
@@ -1761,14 +1790,15 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     /**
      * Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
-     */override fun `ask`(`prompt`: kotlin.String): ProposalView? {
+     */override fun `ask`(`prompt`: kotlin.String, `locale`: kotlin.String): ProposalView? {
             return FfiConverterOptionalTypeProposalView.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_ask(
         it,
         
-        FfiConverterString.lower(`prompt`),_status)
+        FfiConverterString.lower(`prompt`),
+        FfiConverterString.lower(`locale`),_status)
 }
     }
     )
@@ -1792,14 +1822,15 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
-    @Throws(CoreException::class)override fun `defaultFolderName`(`folderKey`: kotlin.String): kotlin.String {
+    @Throws(CoreException::class)override fun `defaultFolderName`(`folderKey`: kotlin.String, `locale`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(CoreException) { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_default_folder_name(
         it,
         
-        FfiConverterString.lower(`folderKey`),_status)
+        FfiConverterString.lower(`folderKey`),
+        FfiConverterString.lower(`locale`),_status)
 }
     }
     )
@@ -1853,13 +1884,14 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     /**
      * Carpetas con al menos una app visible, con las apps ordenadas por nombre.
-     */override fun `listFolders`(): List<FolderView> {
+     */override fun `listFolders`(`locale`: kotlin.String): List<FolderView> {
             return FfiConverterSequenceTypeFolderView.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_list_folders(
         it,
-        _status)
+        
+        FfiConverterString.lower(`locale`),_status)
 }
     }
     )
@@ -1892,6 +1924,23 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         
         FfiConverterString.lower(`packageName`),
         FfiConverterString.lower(`folderKey`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Guarda el estado completo en la base SQLite.
+     */
+    @Throws(CoreException::class)override fun `persistTo`(`dbPath`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_persist_to(
+        it,
+        
+        FfiConverterString.lower(`dbPath`),_status)
 }
     }
     
@@ -2034,6 +2083,19 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     
 
+    override fun `setWeatherCity`(`city`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_weather_city(
+        it,
+        
+        FfiConverterString.lower(`city`),_status)
+}
+    }
+    
+    
+
     override fun `settings`(): SettingsView {
             return FfiConverterTypeSettingsView.lift(
     callWithHandle {
@@ -2086,11 +2148,25 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
 
 
     
-    
+    companion object {
+        
     /**
-     * @suppress
+     * Abre el launcher cargando su estado desde una base SQLite en la ruta indicada.
      */
-    companion object
+    @Throws(CoreException::class) fun `open`(`dbPath`: kotlin.String): Launcher {
+            return FfiConverterTypeLauncher.lift(
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_constructor_launcher_open(
+    
+        
+        FfiConverterString.lower(`dbPath`),_status)
+}
+    )
+    }
+    
+
+        
+    }
     
 }
 
@@ -2383,6 +2459,8 @@ data class SettingsView (
     var `drawerList`: kotlin.Boolean
     , 
     var `hiddenCategories`: List<kotlin.String>
+    , 
+    var `weatherCity`: kotlin.String
     
 ){
     
@@ -2408,6 +2486,7 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -2420,7 +2499,8 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterUInt.allocationSize(value.`folderColumns`) +
             FfiConverterBoolean.allocationSize(value.`glassBlur`) +
             FfiConverterBoolean.allocationSize(value.`drawerList`) +
-            FfiConverterSequenceString.allocationSize(value.`hiddenCategories`)
+            FfiConverterSequenceString.allocationSize(value.`hiddenCategories`) +
+            FfiConverterString.allocationSize(value.`weatherCity`)
     )
 
     override fun write(value: SettingsView, buf: ByteBuffer) {
@@ -2433,6 +2513,7 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.write(value.`glassBlur`, buf)
             FfiConverterBoolean.write(value.`drawerList`, buf)
             FfiConverterSequenceString.write(value.`hiddenCategories`, buf)
+            FfiConverterString.write(value.`weatherCity`, buf)
     }
 }
 

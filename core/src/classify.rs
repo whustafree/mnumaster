@@ -51,19 +51,34 @@ impl FolderType {
         FolderType::ALL.into_iter().find(|f| f.key() == key)
     }
 
-    pub fn label_es(self) -> &'static str {
+    pub fn label(self, locale: &str) -> &'static str {
+        if locale.to_lowercase().starts_with("es") {
+            return match self {
+                FolderType::Communication => "Comunicación",
+                FolderType::Social => "Redes sociales",
+                FolderType::Photo => "Fotos y vídeo",
+                FolderType::Games => "Juegos",
+                FolderType::Productivity => "Productividad",
+                FolderType::Shopping => "Compras",
+                FolderType::Finance => "Finanzas",
+                FolderType::Health => "Salud",
+                FolderType::Travel => "Viajes",
+                FolderType::Tools => "Herramientas",
+                FolderType::Other => "Otras",
+            };
+        }
         match self {
-            FolderType::Communication => "Comunicación",
-            FolderType::Social => "Redes sociales",
-            FolderType::Photo => "Fotos y vídeo",
-            FolderType::Games => "Juegos",
-            FolderType::Productivity => "Productividad",
-            FolderType::Shopping => "Compras",
-            FolderType::Finance => "Finanzas",
-            FolderType::Health => "Salud",
-            FolderType::Travel => "Viajes",
-            FolderType::Tools => "Herramientas",
-            FolderType::Other => "Otras",
+            FolderType::Communication => "Communication",
+            FolderType::Social => "Social",
+            FolderType::Photo => "Photos & video",
+            FolderType::Games => "Games",
+            FolderType::Productivity => "Productivity",
+            FolderType::Shopping => "Shopping",
+            FolderType::Finance => "Finance",
+            FolderType::Health => "Health",
+            FolderType::Travel => "Travel",
+            FolderType::Tools => "Tools",
+            FolderType::Other => "Other",
         }
     }
 }

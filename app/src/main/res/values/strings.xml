@@ -17,11 +17,13 @@
     <string name="theme_name">Nombre del tema</string>
     <string name="theme_opacity">Opacidad del cristal</string>
     <string name="theme_tint">Color del cristal</string>
+    <string name="theme_border">Color del borde</string>
     <string name="theme_text">Color del texto</string>
     <string name="contrast_warning">Poco contraste: el texto puede no leerse. Se usará el color sugerido.</string>
     <string name="contrast_ok">Contraste correcto</string>
     <string name="hide_app">Ocultar app</string>
     <string name="move_to">Mover a carpeta</string>
+    <string name="drop_here">Arrastra a una carpeta para mover:</string>
     <string name="hidden_apps">Apps ocultas</string>
     <string name="unhide">Mostrar</string>
     <string name="empty_hidden">No hay apps ocultas</string>
@@ -38,7 +40,6 @@
     <string name="show_search_bar">Barra Smart search</string>
     <string name="show_folder_labels">Nombres de carpetas</string>
     <string name="folder_columns">Columnas de carpetas</string>
-    <string name="glass_blur">Desenfoque de cristal</string>
     <string name="drawer_list">Cajón en lista</string>
     <string name="edit_categories">Editar carpetas y categorías</string>
     <string name="rename_folder">Renombrar carpeta</string>
@@ -50,6 +51,12 @@
     <string name="swipe_up_hint">Desliza hacia arriba para abrir el cajón</string>
     <string name="long_press_hint">Mantén pulsada una app para ver sus opciones, o un espacio vacío para el menú</string>
     <string name="about_text">mnumaster · launcher con carpetas automáticas de cristal, núcleo en Rust y asistente de IA en el dispositivo.</string>
+    <string name="weather_city">Clima (ciudad)</string>
+    <string name="weather_hint">Vacío = sin conexión</string>
+    <string name="ai_nano">IA: Gemini Nano en dispositivo</string>
+    <string name="ai_rules">IA: motor de reglas local</string>
+    <string name="contacts_section">CONTACTOS</string>
+    <string name="enable_contacts">Activar contactos</string>
     <string name="all_apps_section">TODAS LAS APLICACIONES</string>
     <string name="show_more">Mostrar más</string>
     <string name="show_less">Mostrar menos</string>

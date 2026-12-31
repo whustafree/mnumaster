@@ -24,7 +24,7 @@ pub struct Assignment {
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Layout {
-    assignments: BTreeMap<String, Assignment>,
+    pub assignments: BTreeMap<String, Assignment>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -100,6 +100,10 @@ impl Layout {
 
     pub fn folder_of(&self, package: &str) -> Option<FolderType> {
         self.assignments.get(package).map(|a| a.folder)
+    }
+
+    pub fn assignments(&self) -> &BTreeMap<String, Assignment> {
+        &self.assignments
     }
 
     pub fn members(&self, folder: FolderType) -> Vec<&str> {

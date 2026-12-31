@@ -150,7 +150,6 @@ internal fun CustomizeSheet(
         ToggleRow(stringResource(R.string.show_favorites), settings.showFavorites, text) { onToggle("show_favorites", it) }
         ToggleRow(stringResource(R.string.show_folder_labels), settings.showFolderLabels, text) { onToggle("show_folder_labels", it) }
         ToggleRow(stringResource(R.string.show_search_bar), settings.showSearchBar, text) { onToggle("show_search_bar", it) }
-        ToggleRow(stringResource(R.string.glass_blur), settings.glassBlur, text) { onToggle("glass_blur", it) }
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.folder_columns), color = text, fontSize = 14.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -182,8 +181,11 @@ internal fun SettingsSheet(
     onThemes: () -> Unit,
     onHidden: () -> Unit,
     onReset: () -> Unit,
+    onWeatherCity: (String) -> Unit,
+    aiStatus: String,
     onDismiss: () -> Unit,
 ) {
+    var city by remember(settings.weatherCity) { mutableStateOf(settings.weatherCity) }
     SheetScaffold(theme, stringResource(R.string.settings), onDismiss) {
         val text = GlassPalette.text(theme)
         Text(stringResource(R.string.customize), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
@@ -199,8 +201,21 @@ internal fun SettingsSheet(
         Text(stringResource(R.string.swipe_up_hint), color = text.copy(alpha = 0.8f), fontSize = 13.sp)
         Text(stringResource(R.string.long_press_hint), color = text.copy(alpha = 0.8f), fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.weather_city), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
+        OutlinedTextField(
+            value = city,
+            onValueChange = { city = it },
+            placeholder = { Text(stringResource(R.string.weather_hint)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(onClick = { onWeatherCity(city) }) {
+            Text(stringResource(R.string.save), color = text)
+        }
+        Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.about), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
-        Text(stringResource(R.string.about_text), color = text.copy(alpha = 0.85f), fontSize = 13.sp)
+        Text("$aiStatus · ${stringResource(R.string.about_text)}", color = text.copy(alpha = 0.85f), fontSize = 13.sp)
         TextButton(onClick = onReset) {
             Text(stringResource(R.string.reset_settings), color = text)
         }
@@ -218,8 +233,9 @@ internal fun CategoriesSheet(
     onDismiss: () -> Unit,
 ) {
     var folders by remember { mutableStateOf<List<FolderView>>(emptyList()) }
-    LaunchedEffect(Unit) {
-        folders = withContext(Dispatchers.IO) { launcher.allFolders() }
+    val locale = currentLocaleTag(LocalContext.current)
+    LaunchedEffect(locale) {
+        folders = withContext(Dispatchers.IO) { launcher.allFolders(locale) }
     }
     SheetScaffold(theme, stringResource(R.string.edit_categories), onDismiss) {
         val text = GlassPalette.text(theme)

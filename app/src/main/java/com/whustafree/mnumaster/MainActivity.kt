@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +45,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         setContent {
             MaterialTheme {
-                LauncherApp()
+                LauncherApp(initialAction = intent?.action)
             }
         }
     }
@@ -57,7 +58,7 @@ internal data class HomeState(
     val settings: SettingsView = SettingsView(
         showClock = true, clockSmall = false, showFavorites = true, showSearchBar = true,
         showFolderLabels = true, folderColumns = 3u, glassBlur = true, drawerList = false,
-        hiddenCategories = emptyList(),
+        hiddenCategories = emptyList(), weatherCity = "",
     ),
 )
 
@@ -78,22 +79,25 @@ internal fun loadLauncherApps(pm: PackageManager): List<AppInfo> {
 private enum class Panel { NONE, MENU, CUSTOMIZE, SETTINGS, CATEGORIES, THEMES, HIDDEN }
 
 @Composable
-private fun LauncherApp() {
+private fun LauncherApp(initialAction: String?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
-    val launcher = remember { Launcher() }
+    val launcher = remember { StateStore.open(context) }
+    val locale = remember { currentLocaleTag(context) }
     DisposableEffect(launcher) {
         onDispose { launcher.close() }
     }
 
     var version by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        AppChangeNotifier.changes.collect { version++ }
+    }
     val home by produceState(initialValue = HomeState(), version) {
         value = withContext(Dispatchers.IO) {
-            if (version == 0) StateStore.load(context, launcher)
             launcher.syncApps(loadLauncherApps(context.packageManager))
             StateStore.save(context, launcher)
             HomeState(
-                folders = launcher.listFolders(),
+                folders = launcher.listFolders(locale),
                 labels = launcher.visibleApps().associate { it.packageName to it.label },
                 theme = launcher.activeTheme(),
                 settings = launcher.settings(),
@@ -113,12 +117,26 @@ private fun LauncherApp() {
 
     var openFolder by remember { mutableStateOf<FolderView?>(null) }
     var folderOptions by remember { mutableStateOf<FolderView?>(null) }
-    var drawer by remember { mutableStateOf(false) }
+    var drawer by remember { mutableStateOf(initialAction == "com.whustafree.mnumaster.OPEN_DRAWER") }
     var appOptions by remember { mutableStateOf<String?>(null) }
     var moveTarget by remember { mutableStateOf<String?>(null) }
     var proposal by remember { mutableStateOf<ProposalView?>(null) }
+    var weather by remember { mutableStateOf<String?>(null) }
+    var aiNano by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { aiNano = OnDeviceAi.available() }
+    LaunchedEffect(home.settings.weatherCity) {
+        weather = WeatherRepository.temperatureFor(home.settings.weatherCity)
+    }
     var noMatch by remember { mutableStateOf(false) }
-    var panel by remember { mutableStateOf(Panel.NONE) }
+    var panel by remember {
+        mutableStateOf(
+            when (initialAction) {
+                "com.whustafree.mnumaster.OPEN_THEMES" -> Panel.THEMES
+                "com.whustafree.mnumaster.OPEN_SETTINGS" -> Panel.SETTINGS
+                else -> Panel.NONE
+            },
+        )
+    }
     var confirmReset by remember { mutableStateOf(false) }
 
     fun open(p: Panel) {
@@ -135,18 +153,21 @@ private fun LauncherApp() {
             onFolderOptions = { folderOptions = it },
             onOpenDrawer = { drawer = true },
             onOpenMenu = { panel = Panel.MENU },
+            weather = weather,
         )
 
         openFolder?.let { folder ->
             val current = home.folders.firstOrNull { it.key == folder.key } ?: folder
-            FolderSheet(
+            DraggableFolderSheet(
                 folder = current,
+                allFolders = launcher.allFolders(locale),
                 theme = home.theme,
                 labels = home.labels,
-                onAppClick = { pkg ->
+                onLaunch = { pkg ->
                     context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
                 },
-                onAppLongClick = { pkg ->
+                onMove = { pkg, key -> mutate { it.moveApp(pkg, key) } },
+                onOptions = { pkg ->
                     openFolder = null
                     appOptions = pkg
                 },
@@ -191,7 +212,11 @@ private fun LauncherApp() {
                 onAsk = { text ->
                     if (text.isNotBlank()) {
                         scope.launch {
-                            val result = withContext(Dispatchers.IO) { launcher.ask(text) }
+                            val result = withContext(Dispatchers.IO) {
+                                val key = OnDeviceAi.folderKeyFor(text)
+                                val order = if (key != null) OnDeviceAi.keywordFor(key) else text
+                                launcher.ask(order, locale)
+                            }
                             if (result == null) noMatch = true else proposal = result
                         }
                     }
@@ -237,6 +262,8 @@ private fun LauncherApp() {
                 onThemes = { panel = Panel.THEMES },
                 onHidden = { panel = Panel.HIDDEN },
                 onReset = { confirmReset = true },
+                onWeatherCity = { city -> mutate { it.setWeatherCity(city) } },
+                aiStatus = stringResource(if (aiNano) R.string.ai_nano else R.string.ai_rules),
                 onDismiss = { panel = Panel.NONE },
             )
             Panel.CATEGORIES -> CategoriesSheet(
@@ -293,7 +320,7 @@ private fun LauncherApp() {
 
         moveTarget?.let { pkg ->
             MoveSheet(
-                folders = launcher.allFolders(),
+                folders = launcher.allFolders(locale),
                 theme = home.theme,
                 onPick = { key -> mutate { it.moveApp(pkg, key) }; moveTarget = null },
                 onHide = { mutate { it.setHidden(pkg, true) }; moveTarget = null },

@@ -24,6 +24,8 @@ pub struct LauncherSettings {
     pub glass_blur: bool,
     pub drawer_list: bool,
     pub hidden_categories: Vec<String>,
+    #[serde(default)]
+    pub weather_city: String,
 }
 
 impl Default for LauncherSettings {
@@ -38,6 +40,7 @@ impl Default for LauncherSettings {
             glass_blur: true,
             drawer_list: false,
             hidden_categories: Vec::new(),
+            weather_city: String::new(),
         }
     }
 }

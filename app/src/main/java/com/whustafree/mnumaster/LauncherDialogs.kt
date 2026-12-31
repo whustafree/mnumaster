@@ -1,5 +1,6 @@
 package com.whustafree.mnumaster
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -33,6 +34,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.net.toUri
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,10 +135,16 @@ internal fun DrawerSheet(
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
+    var contacts by remember { mutableStateOf<List<ContactItem>>(emptyList()) }
     var showAll by remember { mutableStateOf(false) }
+    var showMoreContacts by remember { mutableStateOf(false) }
+    val requestPermissions = rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { contacts = ContactsRepository.load(context, 20) }
 
     LaunchedEffect(version) {
         allApps = withContext(Dispatchers.IO) { launcher.visibleApps() }
+        contacts = withContext(Dispatchers.IO) { ContactsRepository.load(context, 20) }
     }
 
     val text = GlassPalette.text(theme)
@@ -231,6 +240,44 @@ internal fun DrawerSheet(
             } else {
                 // Cajón estilo Smart Launcher: secciones con encabezado y apps desde arriba
                 LazyColumn(Modifier.weight(1f)) {
+                    if (contacts.isNotEmpty()) {
+                        item {
+                            SectionHeader(
+                                title = stringResource(R.string.contacts_section),
+                                action = stringResource(if (showMoreContacts) R.string.show_less else R.string.show_more),
+                                color = text,
+                                onAction = { showMoreContacts = !showMoreContacts },
+                            )
+                        }
+                        items(if (showMoreContacts) contacts else contacts.take(2), key = { it.id }) { contact ->
+                            ContactRow(
+                                contact = contact,
+                                color = text,
+                                onOpen = {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, "content://com.android.contacts/contacts/${contact.id}".toUri())
+                                        )
+                                    }
+                                },
+                                onCall = {
+                                    if (ContactsRepository.canCall(context)) {
+                                        runCatching { context.startActivity(Intent(Intent.ACTION_CALL, "tel:${contact.phone}".toUri())) }
+                                    } else {
+                                        requestPermissions.launch(arrayOf(Manifest.permission.CALL_PHONE))
+                                    }
+                                },
+                            )
+                        }
+                    } else {
+                        item {
+                            TextButton(onClick = {
+                                requestPermissions.launch(arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE))
+                            }) {
+                                Text(stringResource(R.string.enable_contacts), color = text)
+                            }
+                        }
+                    }
                     item {
                         SectionHeader(
                             title = stringResource(R.string.all_apps_section),
@@ -276,6 +323,29 @@ internal fun DrawerSheet(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ContactRow(
+    contact: ContactItem,
+    color: Color,
+    onOpen: () -> Unit,
+    onCall: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .padding(vertical = 10.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(contact.name, color = color, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(contact.phone, color = color.copy(alpha = 0.7f), fontSize = 12.sp)
+        }
+        TextButton(onClick = onCall) { Text("📞", color = color) }
     }
 }
 
@@ -460,6 +530,7 @@ internal fun MoveSheet(
 }
 
 private val TINT_PRESETS = listOf(0xFF1A1F3B, 0xFF3B1A2F, 0xFF0F3B2E, 0xFF1A2F3B, 0xFFFFFFFF, 0xFF000000)
+private val BORDER_PRESETS = listOf(0x66FFFFFF, 0x80FFB3D9, 0x80A8E6FF, 0x80B8FFC4, 0x80FFE4A8, 0x00000000)
 
 @Composable
 internal fun ThemesSheet(
@@ -478,6 +549,7 @@ internal fun ThemesSheet(
     var name by remember { mutableStateOf("") }
     var opacity by remember { mutableFloatStateOf(0.7f) }
     var tint by remember { mutableLongStateOf(TINT_PRESETS[0].toLong()) }
+    var border by remember { mutableLongStateOf(BORDER_PRESETS[0].toLong()) }
     var textWhite by remember { mutableStateOf(true) }
     val text = if (textWhite) 0xFFFFFFFFu else 0xFF000000u
     val check = launcher.checkContrast(text, tint.toULong().toUInt(), opacity)
@@ -549,6 +621,23 @@ internal fun ThemesSheet(
                             )
                         }
                     }
+                    Text(stringResource(R.string.theme_border), color = GlassPalette.text(theme))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BORDER_PRESETS.forEach { preset ->
+                            Box(
+                                Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(if (preset == 0L) Color(0x22000000) else Color(preset.toInt()))
+                                    .border(
+                                        2.dp,
+                                        if (border == preset.toLong()) Color.White else Color.Transparent,
+                                        RoundedCornerShape(8.dp),
+                                    )
+                                    .clickable { border = preset.toLong() },
+                            )
+                        }
+                    }
                     Text(stringResource(R.string.theme_text), color = GlassPalette.text(theme))
                     Row {
                         TextButton(onClick = { textWhite = true }) { Text(stringResource(R.string.text_white), color = GlassPalette.text(theme)) }
@@ -561,7 +650,7 @@ internal fun ThemesSheet(
                     )
                     Button(onClick = {
                         if (name.isNotBlank()) {
-                            onSave(name, tint.toULong().toUInt(), opacity, 0x66FFFFFFu, if (check.passes) text else check.suggestedTextArgb)
+                            onSave(name, tint.toULong().toUInt(), opacity, border.toULong().toUInt(), if (check.passes) text else check.suggestedTextArgb)
                             creating = false
                             name = ""
                         }

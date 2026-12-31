@@ -17,11 +17,13 @@
     <string name="theme_name">Theme name</string>
     <string name="theme_opacity">Glass opacity</string>
     <string name="theme_tint">Glass color</string>
+    <string name="theme_border">Border color</string>
     <string name="theme_text">Text color</string>
     <string name="contrast_warning">Low contrast: the text may be hard to read. The suggested color will be used.</string>
     <string name="contrast_ok">Good contrast</string>
     <string name="hide_app">Hide app</string>
     <string name="move_to">Move to folder</string>
+    <string name="drop_here">Drag to a folder to move:</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="unhide">Show</string>
     <string name="empty_hidden">No hidden apps</string>
@@ -38,7 +40,6 @@
     <string name="show_search_bar">Smart search bar</string>
     <string name="show_folder_labels">Folder labels</string>
     <string name="folder_columns">Folder columns</string>
-    <string name="glass_blur">Glass blur</string>
     <string name="drawer_list">List drawer</string>
     <string name="edit_categories">Edit folders and categories</string>
     <string name="rename_folder">Rename folder</string>
@@ -50,6 +51,12 @@
     <string name="swipe_up_hint">Swipe up to open the drawer</string>
     <string name="long_press_hint">Long-press an app for options, or an empty area for the menu</string>
     <string name="about_text">mnumaster · launcher with automatic glass folders, Rust core and on-device AI assistant.</string>
+    <string name="weather_city">Weather (city)</string>
+    <string name="weather_hint">Empty = offline</string>
+    <string name="ai_nano">AI: Gemini Nano on device</string>
+    <string name="ai_rules">AI: local rules engine</string>
+    <string name="contacts_section">CONTACTS</string>
+    <string name="enable_contacts">Enable contacts</string>
     <string name="all_apps_section">ALL APPLICATIONS</string>
     <string name="show_more">Show more</string>
     <string name="show_less">Show less</string>

@@ -83,6 +83,7 @@ pub struct SettingsView {
     pub glass_blur: bool,
     pub drawer_list: bool,
     pub hidden_categories: Vec<String>,
+    pub weather_city: String,
 }
 
 impl From<LauncherSettings> for SettingsView {
@@ -97,20 +98,21 @@ impl From<LauncherSettings> for SettingsView {
             glass_blur: s.glass_blur,
             drawer_list: s.drawer_list,
             hidden_categories: s.hidden_categories,
+            weather_city: s.weather_city,
         }
     }
 }
 
-struct State {
-    apps: Vec<AppEntry>,
-    layout: Layout,
-    hidden: BTreeSet<String>,
-    themes: Vec<StoredTheme>,
-    active_theme: Option<u64>,
-    settings: LauncherSettings,
-    folder_names: BTreeMap<String, String>,
-    pending: Vec<(u64, Proposal)>,
-    next_id: u64,
+pub(crate) struct State {
+    pub(crate) apps: Vec<AppEntry>,
+    pub(crate) layout: Layout,
+    pub(crate) hidden: BTreeSet<String>,
+    pub(crate) themes: Vec<StoredTheme>,
+    pub(crate) active_theme: Option<u64>,
+    pub(crate) settings: LauncherSettings,
+    pub(crate) folder_names: BTreeMap<String, String>,
+    pub(crate) pending: Vec<(u64, Proposal)>,
+    pub(crate) next_id: u64,
 }
 
 impl State {
@@ -145,7 +147,7 @@ impl State {
     }
 }
 
-fn default_themes() -> Vec<StoredTheme> {
+pub(crate) fn default_themes() -> Vec<StoredTheme> {
     vec![StoredTheme {
         id: 1,
         name: "Cristal oscuro".into(),
@@ -212,6 +214,21 @@ impl Launcher {
         }
     }
 
+    /// Abre el launcher cargando su estado desde una base SQLite en la ruta indicada.
+    #[uniffi::constructor]
+    pub fn open(db_path: String) -> Result<Self, CoreError> {
+        let launcher = Self::new();
+        crate::store::load_from(&db_path, &mut lock(&launcher.state))
+            .map_err(|detail| CoreError::Storage { detail })?;
+        Ok(launcher)
+    }
+
+    /// Guarda el estado completo en la base SQLite.
+    pub fn persist_to(&self, db_path: String) -> Result<(), CoreError> {
+        crate::store::save_to(&db_path, &lock(&self.state))
+            .map_err(|detail| CoreError::Storage { detail })
+    }
+
     /// Sincroniza la lista de apps instaladas. Las nuevas entran en su carpeta automática.
     pub fn sync_apps(&self, apps: Vec<AppInfo>) -> SyncSummary {
         let mut state = lock(&self.state);
@@ -247,6 +264,10 @@ impl Launcher {
         Ok(())
     }
 
+    pub fn set_weather_city(&self, city: String) {
+        lock(&self.state).settings.weather_city = city.trim().to_string();
+    }
+
     pub fn set_folder_columns(&self, columns: u32) -> Result<(), CoreError> {
         if !(2..=4).contains(&columns) {
             return Err(CoreError::InvalidInput { detail: "las columnas deben estar entre 2 y 4".into() });
@@ -265,8 +286,8 @@ impl Launcher {
         Ok(())
     }
 
-    pub fn default_folder_name(&self, folder_key: String) -> Result<String, CoreError> {
-        Ok(parse_folder(&folder_key)?.label_es().to_string())
+    pub fn default_folder_name(&self, folder_key: String, locale: String) -> Result<String, CoreError> {
+        Ok(parse_folder(&folder_key)?.label(&locale).to_string())
     }
 
     pub fn set_category_hidden(&self, folder_key: String, hidden: bool) -> Result<(), CoreError> {
@@ -302,7 +323,7 @@ impl Launcher {
     }
 
     /// Carpetas con al menos una app visible, con las apps ordenadas por nombre.
-    pub fn list_folders(&self) -> Vec<FolderView> {
+    pub fn list_folders(&self, locale: String) -> Vec<FolderView> {
         let state = lock(&self.state);
         let sorted = state.sorted_visible_apps();
         FolderType::ALL
@@ -320,7 +341,7 @@ impl Launcher {
                         .folder_names
                         .get(folder.key())
                         .cloned()
-                        .unwrap_or_else(|| folder.label_es().to_string()),
+                        .unwrap_or_else(|| folder.label(&locale).to_string()),
                     packages,
                 })
             })
@@ -328,7 +349,7 @@ impl Launcher {
     }
 
     /// Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
-    pub fn all_folders(&self) -> Vec<FolderView> {
+    pub fn all_folders(&self, locale: String) -> Vec<FolderView> {
         let state = lock(&self.state);
         FolderType::ALL
             .into_iter()
@@ -338,7 +359,7 @@ impl Launcher {
                     .folder_names
                     .get(folder.key())
                     .cloned()
-                    .unwrap_or_else(|| folder.label_es().to_string()),
+                    .unwrap_or_else(|| folder.label(&locale).to_string()),
                 packages: Vec::new(),
             })
             .collect()
@@ -429,7 +450,7 @@ impl Launcher {
     }
 
     /// Interpreta una orden en lenguaje natural. No cambia nada hasta `accept_proposal`.
-    pub fn ask(&self, prompt: String) -> Option<ProposalView> {
+    pub fn ask(&self, prompt: String, locale: String) -> Option<ProposalView> {
         let mut state = lock(&self.state);
         let visible: Vec<AppEntry> = state.apps.iter().filter(|a| state.is_visible(&a.package)).cloned().collect();
         let proposal = ai::propose(&prompt, &visible)?;
@@ -438,7 +459,7 @@ impl Launcher {
         let view = ProposalView {
             id,
             folder_key: proposal.folder.key().to_string(),
-            folder_name: proposal.folder.label_es().to_string(),
+            folder_name: proposal.folder.label(&locale).to_string(),
             packages: proposal.packages.clone(),
             explanation: proposal.explanation.clone(),
         };
@@ -526,7 +547,7 @@ mod tests {
         launcher.sync_apps(vec![info("com.whatsapp", "WhatsApp"), info("com.acme", "Acme")]);
         launcher.set_hidden("com.acme".into(), true).unwrap();
         assert_eq!(launcher.visible_apps().len(), 1);
-        let folders = launcher.list_folders();
+        let folders = launcher.list_folders("es".into());
         assert!(folders.iter().all(|f| !f.packages.contains(&"com.acme".to_string())));
         launcher.set_hidden("com.acme".into(), false).unwrap();
         assert_eq!(launcher.visible_apps().len(), 2);
@@ -542,7 +563,7 @@ mod tests {
         let restored = Launcher::new();
         restored.import_state(json).unwrap();
         restored.sync_apps(vec![info("com.whatsapp", "WhatsApp")]);
-        let folders = restored.list_folders();
+        let folders = restored.list_folders("es".into());
         assert_eq!(folders.len(), 1);
         assert_eq!(folders[0].key, "games");
     }
@@ -570,13 +591,13 @@ mod tests {
         launcher.sync_apps(vec![info("com.airbnb.android", "Airbnb")]);
         launcher.move_app("com.airbnb.android".into(), "games".into()).unwrap();
 
-        let proposal = launcher.ask("crea una carpeta para viajes".into()).unwrap();
+        let proposal = launcher.ask("crea una carpeta para viajes".into(), "es".into()).unwrap();
         assert_eq!(proposal.folder_key, "travel");
         assert_eq!(proposal.packages, vec!["com.airbnb.android".to_string()]);
-        assert_eq!(launcher.list_folders()[0].key, "games");
+        assert_eq!(launcher.list_folders("es".into())[0].key, "games");
 
         assert_eq!(launcher.accept_proposal(proposal.id).unwrap(), 1);
-        assert_eq!(launcher.list_folders()[0].key, "travel");
+        assert_eq!(launcher.list_folders("es".into())[0].key, "travel");
         assert!(launcher.accept_proposal(proposal.id).is_err());
     }
 
@@ -585,8 +606,8 @@ mod tests {
         let launcher = Launcher::new();
         launcher.sync_apps(vec![info("com.airbnb.android", "Airbnb")]);
         launcher.move_app("com.airbnb.android".into(), "games".into()).unwrap();
-        let proposal = launcher.ask("viajes".into()).unwrap();
+        let proposal = launcher.ask("viajes".into(), "es".into()).unwrap();
         launcher.reject_proposal(proposal.id).unwrap();
-        assert_eq!(launcher.list_folders()[0].key, "games");
+        assert_eq!(launcher.list_folders("es".into())[0].key, "games");
     }
 }

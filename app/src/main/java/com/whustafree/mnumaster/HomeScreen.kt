@@ -63,11 +63,12 @@ internal fun HomeScreen(
     onFolderOptions: (FolderView) -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenMenu: () -> Unit,
+    weather: String?,
 ) {
     val context = LocalContext.current
     val pm = context.packageManager
     LaunchedEffect(folders) {
-        AppIcons.ensure(pm, folders.flatMap { it.packages } + FAVORITE_HINTS)
+        AppIcons.ensure(context, pm, folders.flatMap { it.packages } + FAVORITE_HINTS)
     }
 
     WallpaperBackground {
@@ -104,7 +105,7 @@ internal fun HomeScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            if (settings.showClock) ClockHeader(small = settings.clockSmall)
+            if (settings.showClock) ClockHeader(small = settings.clockSmall, weather = weather)
             Spacer(Modifier.weight(1f))
 
             CategoryShelf(
@@ -131,7 +132,7 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun ClockHeader(small: Boolean) {
+private fun ClockHeader(small: Boolean, weather: String?) {
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -141,7 +142,8 @@ private fun ClockHeader(small: Boolean) {
     }
     val platformLocale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     val time = SimpleDateFormat("HH:mm", platformLocale).format(now)
-    val date = SimpleDateFormat("EEEE, d 'de' MMMM", platformLocale).format(now)
+    val pattern = if (platformLocale.language.startsWith("es")) "EEEE, d 'de' MMMM" else "EEEE, MMMM d"
+    val date = SimpleDateFormat(pattern, platformLocale).format(now)
         .replaceFirstChar { it.uppercase() }
     val size = if (small) 52.sp else 80.sp
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -153,7 +155,7 @@ private fun ClockHeader(small: Boolean) {
             lineHeight = (size.value + 4).sp,
         )
         Text(
-            text = date,
+            text = if (weather != null) "$date  ·  🌙 $weather" else date,
             color = Color.White.copy(alpha = 0.92f),
             fontSize = if (small) 14.sp else 18.sp,
             fontWeight = FontWeight.Medium,

@@ -4,26 +4,18 @@ import android.content.Context
 import java.io.File
 import uniffi.mnumaster_core.Launcher
 
-/** Guarda el estado completo (carpetas, temas, apps ocultas) en la carpeta privada de la app. */
+/** Abre y guarda el estado del launcher en SQLite, en la carpeta privada de la app. */
 internal object StateStore {
-    private const val FILE_NAME = "state.json"
+    private const val DB_NAME = "mnumaster.db"
 
-    fun load(context: Context, launcher: Launcher) {
-        val file = File(context.filesDir, FILE_NAME)
-        if (file.exists()) {
-            runCatching { launcher.importState(file.readText()) }
-        }
-    }
+    fun dbPath(context: Context): String = File(context.filesDir, DB_NAME).absolutePath
+
+    fun open(context: Context): Launcher = Launcher.open(dbPath(context))
 
     fun save(context: Context, launcher: Launcher) {
-        val target = File(context.filesDir, FILE_NAME)
-        val temp = File(context.filesDir, "$FILE_NAME.tmp")
-        runCatching {
-            temp.writeText(launcher.exportState())
-            if (!temp.renameTo(target)) {
-                temp.copyTo(target, overwrite = true)
-                temp.delete()
-            }
-        }
+        runCatching { launcher.persistTo(dbPath(context)) }
     }
 }
+
+internal fun currentLocaleTag(context: Context): String =
+    context.resources.configuration.locales.get(0)?.toLanguageTag() ?: "es-ES"

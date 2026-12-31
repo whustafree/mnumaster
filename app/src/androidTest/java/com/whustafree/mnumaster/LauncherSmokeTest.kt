@@ -21,31 +21,36 @@ class LauncherSmokeTest {
 
     private val strings by lazy { InstrumentationRegistry.getInstrumentation().targetContext }
 
+    private val folderNames = listOf(
+        "Comunicación", "Redes sociales", "Fotos y vídeo", "Juegos", "Productividad",
+        "Compras", "Finanzas", "Salud", "Viajes", "Herramientas", "Otras",
+        "Communication", "Social", "Photos & video", "Games", "Productivity",
+        "Shopping", "Finance", "Health", "Travel", "Tools", "Other",
+    )
+
     private fun anyFolderVisible(): Boolean =
-        listOf("Comunicación", "Redes sociales", "Fotos y vídeo", "Juegos", "Productividad", "Compras", "Finanzas", "Salud", "Viajes", "Herramientas", "Otras")
-            .any { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        folderNames.any { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
 
     @Test
     fun homeShowsFoldersAndSmartSearch() {
-        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
         rule.onNodeWithText("Smart search  ·  IA").assertIsDisplayed()
     }
 
     @Test
     fun tappingFolderOpensGlassSheet() {
-        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
-        val name = listOf("Comunicación", "Redes sociales", "Fotos y vídeo", "Juegos", "Productividad", "Otras")
-            .first { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
+        val name = folderNames.first { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText(name).onFirst().performClick()
-        rule.waitUntil(timeoutMillis = 5_000) {
-            rule.onAllNodesWithText("mantén pulsada una app", substring = true).fetchSemanticsNodes().isNotEmpty()
+        rule.waitUntil(timeoutMillis = 8_000) {
+            rule.onAllNodesWithText("arrastra una app", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
     @Test
     fun homeMenuOpensCustomizeOptions() {
         val s = InstrumentationRegistry.getInstrumentation().targetContext
-        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
         rule.onAllNodesWithText("⋮").onFirst().performClick()
         rule.onNodeWithText(s.getString(R.string.customize)).performClick()
         rule.onNodeWithText(s.getString(R.string.show_clock)).assertIsDisplayed()
@@ -55,7 +60,7 @@ class LauncherSmokeTest {
     @Test
     fun drawerSettingsButtonOpensSettings() {
         val s = InstrumentationRegistry.getInstrumentation().targetContext
-        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
         rule.onNodeWithText("Smart search  ·  IA").performClick()
         rule.onAllNodesWithText("⋮").onLast().performClick()
         rule.onAllNodesWithText(s.getString(R.string.settings)).onLast().performClick()
@@ -65,12 +70,12 @@ class LauncherSmokeTest {
     @Test
     fun smartSearchOpensDrawerWithThemes() {
         val s = InstrumentationRegistry.getInstrumentation().targetContext
-        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
         rule.onNodeWithText("Smart search  ·  IA").performClick()
         rule.onNodeWithText(s.getString(R.string.all_apps_section)).assertIsDisplayed()
         rule.onAllNodesWithText("⋮").onLast().performClick()
         rule.onNodeWithText(s.getString(R.string.themes_button)).performClick()
-        rule.onNodeWithText(strings.getString(R.string.new_theme)).performClick()
-        rule.onNodeWithText(strings.getString(R.string.theme_opacity)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.new_theme)).performClick()
+        rule.onNodeWithText(s.getString(R.string.theme_opacity)).assertIsDisplayed()
     }
 }
