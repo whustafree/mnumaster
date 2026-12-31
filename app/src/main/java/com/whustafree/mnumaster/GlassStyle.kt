@@ -41,6 +41,9 @@ internal object GlassPalette {
 
     fun text(theme: GlassThemeView?): Color =
         theme?.let { Color(it.textArgb.toInt()) } ?: Color.White
+
+    fun sheetTint(theme: GlassThemeView?): Color =
+        tint(theme).copy(alpha = 0.88f)
 }
 
 /** Fondo de pantalla real, o un degradado si el sistema no permite leerlo. */

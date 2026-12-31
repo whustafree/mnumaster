@@ -18,6 +18,12 @@ Referencia: APK extraído de `ginlemon.flowerfree` en el Motorola Edge 70, anali
 5. Fila inferior de 4 apps favoritas sin fondo.
 6. Barra inferior en forma de píldora translúcida ("Smart search") que abre el cajón/búsqueda.
 
+### Cajón (captura real + clases REA)
+- Barra de búsqueda ("Buscar contactos y aplicaciones") arriba y menú ⋮ a la derecha.
+- Secciones con encabezado en mayúsculas, acción "Mostrar más/menos" y divisor horizontal: "CONTACTOS" y "TODAS LAS APLICACIONES".
+- Dentro de cada sección, cuadrícula de 4 columnas de iconos con etiqueta, empezando justo debajo del encabezado (sin huecos).
+- Clases del cajón observadas: `DrawerPanel`, `view.Drawer`, `view.DrawerGridLayoutManager` y `panels.drawer.category.CategoryLayout`.
+
 ## Aplicado a mnumaster
 
 - `WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER` + fondo de ventana transparente para mostrar el fondo real sin permisos.

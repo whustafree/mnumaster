@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +80,7 @@ internal fun FolderSheet(
             theme = theme,
             radius = 32.dp,
             blurRadius = 30f,
+            tintOverride = GlassPalette.sheetTint(theme),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = false) {}
@@ -114,6 +116,7 @@ internal fun FolderSheet(
 @Composable
 internal fun DrawerSheet(
     launcher: Launcher,
+    folders: List<FolderView>,
     theme: GlassThemeView?,
     version: Int,
     proposal: ProposalView?,
@@ -123,28 +126,28 @@ internal fun DrawerSheet(
     onAccept: (ProposalView) -> Unit,
     onReject: (ProposalView) -> Unit,
     onAppLongClick: (String) -> Unit,
-    onThemes: () -> Unit,
-    onHidden: () -> Unit,
+    onMenu: () -> Unit,
+    listMode: Boolean,
 ) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
-    var apps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
-    var folderKey by remember { mutableStateOf<String?>(null) }
+    var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
+    var showAll by remember { mutableStateOf(false) }
 
-    LaunchedEffect(query, version, folderKey) {
-        apps = withContext(Dispatchers.IO) {
-            val all = if (query.isBlank()) launcher.visibleApps() else launcher.searchApps(query, 300u)
-            if (folderKey == null) all else {
-                val inFolder = launcher.listFolders().firstOrNull { it.key == folderKey }?.packages?.toSet().orEmpty()
-                all.filter { it.packageName in inFolder }
-            }
-        }
+    LaunchedEffect(version) {
+        allApps = withContext(Dispatchers.IO) { launcher.visibleApps() }
+    }
+
+    val text = GlassPalette.text(theme)
+    val launch: (String) -> Unit = { pkg ->
+        context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
     }
 
     GlassBox(
         theme = theme,
         radius = 0.dp,
         blurRadius = 28f,
+        tintOverride = GlassPalette.tint(theme).copy(alpha = 0.99f),
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
@@ -165,24 +168,41 @@ internal fun DrawerSheet(
                 .padding(horizontal = 16.dp),
         ) {
             Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(GlassPalette.sheetTint(theme))
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text(stringResource(R.string.search_hint), color = text.copy(alpha = 0.65f)) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(28.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Text(
+                    text = "⋮",
+                    color = text,
+                    fontSize = 26.sp,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(GlassPalette.sheetTint(theme))
+                        .clickable(onClick = onMenu)
+                        .padding(top = 2.dp),
+                    textAlign = TextAlign.Center,
                 )
-                TextButton(onClick = { onAsk(query) }) {
-                    Text("IA", color = GlassPalette.text(theme))
-                }
-                TextButton(onClick = onThemes) {
-                    Text("🎨", color = GlassPalette.text(theme))
-                }
-                TextButton(onClick = onHidden) {
-                    Text("👁", color = GlassPalette.text(theme))
-                }
             }
+
             if (proposal != null) {
                 ProposalBanner(
                     proposal = proposal,
@@ -192,25 +212,68 @@ internal fun DrawerSheet(
                     onReject = { onReject(proposal) },
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterChip("Todas", folderKey == null) { folderKey = null }
-                launcher.allFolders().take(5).forEach { folder ->
-                    FilterChip(folder.name, folderKey == folder.key) { folderKey = folder.key }
+
+            val results = if (query.isBlank()) allApps else launcher.searchApps(query, 300u)
+
+            if (query.isNotBlank()) {
+                // Búsqueda: cuadrícula o lista desde arriba, sin secciones
+                Spacer(Modifier.height(14.dp))
+                if (listMode) {
+                    LazyColumn(Modifier.weight(1f)) {
+                        items(results, key = { it.packageName }) { app -> AppListRow(app, text, launch, onAppLongClick) }
+                    }
+                } else {
+                    LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f)) {
+                        items(results, key = { it.packageName }) { app ->
+                            AppTile(app.packageName, app.label, text, { launch(app.packageName) }, { onAppLongClick(app.packageName) })
+                        }
+                    }
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            LazyVerticalGrid(columns = GridCells.Fixed(4)) {
-                items(apps, key = { it.packageName }) { app ->
-                    AppTile(
-                        packageName = app.packageName,
-                        label = app.label,
-                        color = GlassPalette.text(theme),
-                        onClick = {
-                            context.packageManager.getLaunchIntentForPackage(app.packageName)
-                                ?.let { context.startActivity(it) }
-                        },
-                        onLongClick = { onAppLongClick(app.packageName) },
-                    )
+            } else {
+                // Cajón estilo Smart Launcher: secciones con encabezado y apps desde arriba
+                LazyColumn(Modifier.weight(1f)) {
+                    item {
+                        SectionHeader(
+                            title = stringResource(R.string.all_apps_section),
+                            action = if (showAll) stringResource(R.string.show_less) else stringResource(R.string.show_more),
+                            color = text,
+                            onAction = { showAll = !showAll },
+                        )
+                    }
+                    val shown = if (showAll) results else results.take(16)
+                    item {
+                        AppGridSection(
+                            apps = shown,
+                            labels = labels,
+                            color = text,
+                            listMode = listMode,
+                            onLaunch = launch,
+                            onLongClick = onAppLongClick,
+                        )
+                    }
+                    for (folder in folders) {
+                        val pkgs = folder.packages.mapNotNull { pkg -> results.firstOrNull { it.packageName == pkg } }
+                        if (pkgs.isEmpty()) continue
+                        item { SectionHeader(folder.name.uppercase(), "${pkgs.size}", text, null) }
+                        item {
+                            AppGridSection(
+                                apps = pkgs,
+                                labels = labels,
+                                color = text,
+                                listMode = listMode,
+                                onLaunch = launch,
+                                onLongClick = onAppLongClick,
+                            )
+                        }
+                    }
+                    item {
+                        Text(
+                            stringResource(R.string.ai_hint),
+                            color = text.copy(alpha = 0.55f),
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(vertical = 16.dp),
+                        )
+                    }
                 }
             }
         }
@@ -218,17 +281,80 @@ internal fun DrawerSheet(
 }
 
 @Composable
-private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Text(
-        text = label,
-        color = if (selected) Color.White else Color.White.copy(alpha = 0.65f),
-        fontSize = 12.sp,
+private fun SectionHeader(title: String, action: String?, color: Color, onAction: (() -> Unit)?) {
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) Color(0x55FFFFFF) else Color(0x22000000))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    )
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 8.dp),
+    ) {
+        Text(title, color = color.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        if (action != null && onAction != null) {
+            Text(
+                action,
+                color = color.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                modifier = Modifier.clickable(onClick = onAction),
+            )
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(color.copy(alpha = 0.18f)))
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+private fun AppGridSection(
+    apps: List<AppInfo>,
+    labels: Map<String, String>,
+    color: Color,
+    listMode: Boolean,
+    onLaunch: (String) -> Unit,
+    onLongClick: (String) -> Unit,
+) {
+    if (listMode) {
+        Column {
+            apps.forEach { app -> AppListRow(app, color, onLaunch, onLongClick) }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            apps.chunked(4).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { app ->
+                        Box(Modifier.weight(1f)) {
+                            AppTile(
+                                packageName = app.packageName,
+                                label = labels[app.packageName] ?: app.label,
+                                color = color,
+                                onClick = { onLaunch(app.packageName) },
+                                onLongClick = { onLongClick(app.packageName) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppListRow(
+    app: AppInfo,
+    color: Color,
+    onLaunch: (String) -> Unit,
+    onLongClick: (String) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = { onLaunch(app.packageName) }, onLongClick = { onLongClick(app.packageName) })
+            .padding(vertical = 8.dp),
+    ) {
+        AppIcon(app.packageName, Modifier.size(42.dp))
+        Spacer(Modifier.size(14.dp))
+        Text(app.label, color = color, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable
@@ -303,6 +429,7 @@ internal fun MoveSheet(
         GlassBox(
             theme = theme,
             radius = 28.dp,
+            tintOverride = GlassPalette.sheetTint(theme),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = false) {}
@@ -366,6 +493,7 @@ internal fun ThemesSheet(
         GlassBox(
             theme = theme,
             radius = 28.dp,
+            tintOverride = GlassPalette.sheetTint(theme),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = false) {}
@@ -466,6 +594,7 @@ internal fun HiddenSheet(
         GlassBox(
             theme = null,
             radius = 28.dp,
+            tintOverride = GlassPalette.sheetTint(null),
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = false) {}

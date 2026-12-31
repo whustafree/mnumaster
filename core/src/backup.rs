@@ -13,12 +13,45 @@ pub struct StoredTheme {
     pub text_argb: u32,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LauncherSettings {
+    pub show_clock: bool,
+    pub clock_small: bool,
+    pub show_favorites: bool,
+    pub show_search_bar: bool,
+    pub show_folder_labels: bool,
+    pub folder_columns: u32,
+    pub glass_blur: bool,
+    pub drawer_list: bool,
+    pub hidden_categories: Vec<String>,
+}
+
+impl Default for LauncherSettings {
+    fn default() -> Self {
+        Self {
+            show_clock: true,
+            clock_small: false,
+            show_favorites: true,
+            show_search_bar: true,
+            show_folder_labels: true,
+            folder_columns: 3,
+            glass_blur: true,
+            drawer_list: false,
+            hidden_categories: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct Snapshot {
     pub layout: Layout,
     pub themes: Vec<StoredTheme>,
     pub active_theme: Option<u64>,
     pub hidden: Vec<String>,
+    #[serde(default)]
+    pub settings: LauncherSettings,
+    #[serde(default)]
+    pub folder_names: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,6 +110,7 @@ mod tests {
             }],
             active_theme: Some(1),
             hidden: vec!["com.oculta".into()],
+            ..Default::default()
         }
     }
 

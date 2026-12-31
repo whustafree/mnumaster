@@ -9,11 +9,14 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,6 +37,7 @@ import uniffi.mnumaster_core.FolderView
 import uniffi.mnumaster_core.GlassThemeView
 import uniffi.mnumaster_core.Launcher
 import uniffi.mnumaster_core.ProposalView
+import uniffi.mnumaster_core.SettingsView
 
 class MainActivity : ComponentActivity() {
     private val requestMedia = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -57,12 +62,16 @@ internal data class HomeState(
     val folders: List<FolderView> = emptyList(),
     val labels: Map<String, String> = emptyMap(),
     val theme: GlassThemeView? = null,
+    val settings: SettingsView = SettingsView(
+        showClock = true, clockSmall = false, showFavorites = true, showSearchBar = true,
+        showFolderLabels = true, folderColumns = 3u, glassBlur = true, drawerList = false,
+        hiddenCategories = emptyList(),
+    ),
 )
 
 internal fun loadLauncherApps(pm: PackageManager): List<AppInfo> {
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-    val resolved = pm.queryIntentActivities(intent, 0)
-    val result = resolved
+    return pm.queryIntentActivities(intent, 0)
         .map { info ->
             val app = info.activityInfo.applicationInfo
             AppInfo(
@@ -72,9 +81,9 @@ internal fun loadLauncherApps(pm: PackageManager): List<AppInfo> {
             )
         }
         .distinctBy { it.packageName }
-    android.util.Log.d("MNU", "loadLauncherApps: resolved=${resolved.size} unique=${result.size}")
-    return result
 }
+
+private enum class Panel { NONE, MENU, CUSTOMIZE, SETTINGS, CATEGORIES, THEMES, HIDDEN }
 
 @Composable
 private fun LauncherApp() {
@@ -95,6 +104,7 @@ private fun LauncherApp() {
                 folders = launcher.listFolders(),
                 labels = launcher.visibleApps().associate { it.packageName to it.label },
                 theme = launcher.activeTheme(),
+                settings = launcher.settings(),
             )
         }
     }
@@ -110,19 +120,29 @@ private fun LauncherApp() {
     }
 
     var openFolder by remember { mutableStateOf<FolderView?>(null) }
+    var folderOptions by remember { mutableStateOf<FolderView?>(null) }
     var drawer by remember { mutableStateOf(false) }
+    var appOptions by remember { mutableStateOf<String?>(null) }
     var moveTarget by remember { mutableStateOf<String?>(null) }
     var proposal by remember { mutableStateOf<ProposalView?>(null) }
     var noMatch by remember { mutableStateOf(false) }
-    var showThemes by remember { mutableStateOf(false) }
-    var showHidden by remember { mutableStateOf(false) }
+    var panel by remember { mutableStateOf(Panel.NONE) }
+    var confirmReset by remember { mutableStateOf(false) }
+
+    fun open(p: Panel) {
+        drawer = false
+        panel = p
+    }
 
     Box(Modifier.fillMaxSize()) {
         HomeScreen(
             folders = home.folders,
             theme = home.theme,
+            settings = home.settings,
             onOpenFolder = { openFolder = it },
+            onFolderOptions = { folderOptions = it },
             onOpenDrawer = { drawer = true },
+            onOpenMenu = { panel = Panel.MENU },
         )
 
         openFolder?.let { folder ->
@@ -134,14 +154,43 @@ private fun LauncherApp() {
                 onAppClick = { pkg ->
                     context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
                 },
-                onAppLongClick = { pkg -> moveTarget = pkg },
+                onAppLongClick = { pkg ->
+                    openFolder = null
+                    appOptions = pkg
+                },
                 onDismiss = { openFolder = null },
+            )
+        }
+
+        folderOptions?.let { folder ->
+            FolderOptionsSheet(
+                folder = folder,
+                theme = home.theme,
+                onRename = { newName -> mutate { core -> core.renameFolder(folder.key, newName) } },
+                onHide = { mutate { it.setCategoryHidden(folder.key, true) } },
+                onDismiss = { folderOptions = null },
+            )
+        }
+
+        appOptions?.let { pkg ->
+            AppOptionsSheet(
+                packageName = pkg,
+                label = home.labels[pkg] ?: pkg,
+                theme = home.theme,
+                onOpen = {
+                    context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
+                    appOptions = null
+                },
+                onMove = { appOptions = null; moveTarget = pkg },
+                onHide = { mutate { it.setHidden(pkg, true) }; appOptions = null },
+                onDismiss = { appOptions = null },
             )
         }
 
         if (drawer) {
             DrawerSheet(
                 launcher = launcher,
+                folders = home.folders,
                 theme = home.theme,
                 version = version,
                 proposal = proposal,
@@ -163,42 +212,50 @@ private fun LauncherApp() {
                     scope.launch { withContext(Dispatchers.IO) { launcher.rejectProposal(p.id) } }
                     proposal = null
                 },
-                onAppLongClick = { pkg -> moveTarget = pkg },
-                onThemes = { showThemes = true },
-                onHidden = { showHidden = true },
+                onAppLongClick = { pkg -> appOptions = pkg },
+                onMenu = { panel = Panel.MENU },
+                listMode = home.settings.drawerList,
             )
         }
 
-        if (noMatch) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { noMatch = false },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = { noMatch = false }) {
-                        androidx.compose.material3.Text("OK")
-                    }
-                },
-                text = { androidx.compose.material3.Text("Prueba con un tipo de carpeta: viajes, juegos, compras…") },
-            )
-        }
-
-        moveTarget?.let { pkg ->
-            MoveSheet(
-                folders = launcher.allFolders(),
+        when (panel) {
+            Panel.MENU -> HomeMenuSheet(
                 theme = home.theme,
-                onPick = { key ->
-                    mutate { it.moveApp(pkg, key) }
-                    moveTarget = null
-                },
-                onHide = {
-                    mutate { it.setHidden(pkg, true) }
-                    moveTarget = null
-                },
-                onDismiss = { moveTarget = null },
+                onDismiss = { panel = Panel.NONE },
+                onCustomize = { panel = Panel.CUSTOMIZE },
+                onSettings = { panel = Panel.SETTINGS },
+                onThemes = { panel = Panel.THEMES },
+                onDrawer = { drawer = true; panel = Panel.NONE },
+                onHidden = { panel = Panel.HIDDEN },
             )
-        }
-
-        if (showThemes) {
-            ThemesSheet(
+            Panel.CUSTOMIZE -> CustomizeSheet(
+                settings = home.settings,
+                theme = home.theme,
+                onToggle = { key, value -> mutate { it.setSetting(key, value) } },
+                onColumns = { n -> mutate { it.setFolderColumns(n.toUInt()) } },
+                onThemes = { panel = Panel.THEMES },
+                onDismiss = { panel = Panel.NONE },
+            )
+            Panel.SETTINGS -> SettingsSheet(
+                settings = home.settings,
+                theme = home.theme,
+                onToggle = { key, value -> mutate { it.setSetting(key, value) } },
+                onCustomize = { panel = Panel.CUSTOMIZE },
+                onCategories = { panel = Panel.CATEGORIES },
+                onThemes = { panel = Panel.THEMES },
+                onHidden = { panel = Panel.HIDDEN },
+                onReset = { confirmReset = true },
+                onDismiss = { panel = Panel.NONE },
+            )
+            Panel.CATEGORIES -> CategoriesSheet(
+                launcher = launcher,
+                settings = home.settings,
+                theme = home.theme,
+                onRename = { key, name -> mutate { it.renameFolder(key, name) } },
+                onHide = { key, hidden -> mutate { it.setCategoryHidden(key, hidden) } },
+                onDismiss = { panel = Panel.NONE },
+            )
+            Panel.THEMES -> ThemesSheet(
                 launcher = launcher,
                 theme = home.theme,
                 version = version,
@@ -206,16 +263,49 @@ private fun LauncherApp() {
                 onSave = { name, tint, opacity, border, text ->
                     mutate { it.applyTheme(it.saveTheme(name, tint, opacity, border, text)) }
                 },
-                onDismiss = { showThemes = false },
+                onDismiss = { panel = Panel.NONE },
             )
-        }
-
-        if (showHidden) {
-            HiddenSheet(
+            Panel.HIDDEN -> HiddenSheet(
                 launcher = launcher,
                 version = version,
                 onUnhide = { pkg -> mutate { it.setHidden(pkg, false) } },
-                onDismiss = { showHidden = false },
+                onDismiss = { panel = Panel.NONE },
+            )
+            Panel.NONE -> Unit
+        }
+
+        if (confirmReset) {
+            AlertDialog(
+                onDismissRequest = { confirmReset = false },
+                confirmButton = {
+                    TextButton(onClick = { mutate { it.resetSettings() }; confirmReset = false }) {
+                        Text(stringResource(R.string.ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.cancel)) }
+                },
+                text = { Text(stringResource(R.string.reset_confirm)) },
+            )
+        }
+
+        if (noMatch) {
+            AlertDialog(
+                onDismissRequest = { noMatch = false },
+                confirmButton = {
+                    TextButton(onClick = { noMatch = false }) { Text(stringResource(R.string.ok)) }
+                },
+                text = { Text(stringResource(R.string.ai_no_match)) },
+            )
+        }
+
+        moveTarget?.let { pkg ->
+            MoveSheet(
+                folders = launcher.allFolders(),
+                theme = home.theme,
+                onPick = { key -> mutate { it.moveApp(pkg, key) }; moveTarget = null },
+                onHide = { mutate { it.setHidden(pkg, true) }; moveTarget = null },
+                onDismiss = { moveTarget = null },
             )
         }
     }

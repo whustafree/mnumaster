@@ -745,6 +745,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_check_contrast(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_default_folder_name(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_export_state(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_hidden_apps(
@@ -759,11 +761,23 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_reject_proposal(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_rename_folder(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_reset_settings(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_save_theme(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_search_apps(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_category_hidden(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_folder_columns(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_hidden(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_setting(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_settings(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_sync_apps(
     ): Int
@@ -810,6 +824,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_check_contrast(`ptr`: Long,`textArgb`: Int,`tintArgb`: Int,`opacity`: Float,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_default_folder_name(`ptr`: Long,`folderKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_export_state(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_hidden_apps(`ptr`: Long,uniffi_out_err: Pointer, 
@@ -824,12 +840,24 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_reject_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_rename_folder(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_reset_settings(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_save_theme(`ptr`: Long,`name`: RustBuffer.ByValue,`tintArgb`: Int,`opacity`: Float,`borderArgb`: Int,`textArgb`: Int,uniffi_out_err: Pointer, 
     ): Long
     external fun uniffi_mnumaster_core_fn_method_launcher_search_apps(`ptr`: Long,`query`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_category_hidden(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_folder_columns(`ptr`: Long,`columns`: Int,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_hidden(`ptr`: Long,`packageName`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_setting(`ptr`: Long,`key`: RustBuffer.ByValue,`value`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_settings(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_sync_apps(`ptr`: Long,`apps`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_visible_apps(`ptr`: Long,uniffi_out_err: Pointer, 
@@ -971,6 +999,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_check_contrast() and 0xFFFF) != 54454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_default_folder_name() and 0xFFFF) != 31653) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_export_state() and 0xFFFF) != 27561) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -992,13 +1023,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_reject_proposal() and 0xFFFF) != 53721) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_rename_folder() and 0xFFFF) != 13198) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_reset_settings() and 0xFFFF) != 55238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_save_theme() and 0xFFFF) != 47442) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_search_apps() and 0xFFFF) != 27387) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_category_hidden() and 0xFFFF) != 49779) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_folder_columns() and 0xFFFF) != 34536) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_hidden() and 0xFFFF) != 64421) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_setting() and 0xFFFF) != 19063) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_settings() and 0xFFFF) != 35254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_sync_apps() and 0xFFFF) != 12887) {
@@ -1478,6 +1527,8 @@ public interface LauncherInterface {
     
     fun `checkContrast`(`textArgb`: kotlin.UInt, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float): ContrastResult
     
+    fun `defaultFolderName`(`folderKey`: kotlin.String): kotlin.String
+    
     /**
      * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
      */
@@ -1501,6 +1552,10 @@ public interface LauncherInterface {
     
     fun `rejectProposal`(`id`: kotlin.ULong)
     
+    fun `renameFolder`(`folderKey`: kotlin.String, `name`: kotlin.String)
+    
+    fun `resetSettings`()
+    
     /**
      * Guarda un tema nuevo. Devuelve su id; `check_contrast` dice si el texto se lee bien.
      */
@@ -1508,7 +1563,15 @@ public interface LauncherInterface {
     
     fun `searchApps`(`query`: kotlin.String, `limit`: kotlin.UInt): List<AppInfo>
     
+    fun `setCategoryHidden`(`folderKey`: kotlin.String, `hidden`: kotlin.Boolean)
+    
+    fun `setFolderColumns`(`columns`: kotlin.UInt)
+    
     fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
+    
+    fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
+    
+    fun `settings`(): SettingsView
     
     /**
      * Sincroniza la lista de apps instaladas. Las nuevas entran en su carpeta automática.
@@ -1729,6 +1792,21 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `defaultFolderName`(`folderKey`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_default_folder_name(
+        it,
+        
+        FfiConverterString.lower(`folderKey`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     /**
      * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
      */
@@ -1834,6 +1912,33 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `renameFolder`(`folderKey`: kotlin.String, `name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_rename_folder(
+        it,
+        
+        FfiConverterString.lower(`folderKey`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    override fun `resetSettings`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_reset_settings(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
     /**
      * Guarda un tema nuevo. Devuelve su id; `check_contrast` dice si el texto se lee bien.
      */
@@ -1871,6 +1976,35 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `setCategoryHidden`(`folderKey`: kotlin.String, `hidden`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_category_hidden(
+        it,
+        
+        FfiConverterString.lower(`folderKey`),
+        FfiConverterBoolean.lower(`hidden`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(CoreException::class)override fun `setFolderColumns`(`columns`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_folder_columns(
+        it,
+        
+        FfiConverterUInt.lower(`columns`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(CoreException::class)override fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
         = 
     callWithHandle {
@@ -1883,6 +2017,34 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
 }
     }
     
+    
+
+    
+    @Throws(CoreException::class)override fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_setting(
+        it,
+        
+        FfiConverterString.lower(`key`),
+        FfiConverterBoolean.lower(`value`),_status)
+}
+    }
+    
+    
+
+    override fun `settings`(): SettingsView {
+            return FfiConverterTypeSettingsView.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_settings(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -2198,6 +2360,79 @@ public object FfiConverterTypeProposalView: FfiConverterRustBuffer<ProposalView>
             FfiConverterString.write(value.`folderName`, buf)
             FfiConverterSequenceString.write(value.`packages`, buf)
             FfiConverterString.write(value.`explanation`, buf)
+    }
+}
+
+
+
+data class SettingsView (
+    var `showClock`: kotlin.Boolean
+    , 
+    var `clockSmall`: kotlin.Boolean
+    , 
+    var `showFavorites`: kotlin.Boolean
+    , 
+    var `showSearchBar`: kotlin.Boolean
+    , 
+    var `showFolderLabels`: kotlin.Boolean
+    , 
+    var `folderColumns`: kotlin.UInt
+    , 
+    var `glassBlur`: kotlin.Boolean
+    , 
+    var `drawerList`: kotlin.Boolean
+    , 
+    var `hiddenCategories`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView> {
+    override fun read(buf: ByteBuffer): SettingsView {
+        return SettingsView(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SettingsView) = (
+            FfiConverterBoolean.allocationSize(value.`showClock`) +
+            FfiConverterBoolean.allocationSize(value.`clockSmall`) +
+            FfiConverterBoolean.allocationSize(value.`showFavorites`) +
+            FfiConverterBoolean.allocationSize(value.`showSearchBar`) +
+            FfiConverterBoolean.allocationSize(value.`showFolderLabels`) +
+            FfiConverterUInt.allocationSize(value.`folderColumns`) +
+            FfiConverterBoolean.allocationSize(value.`glassBlur`) +
+            FfiConverterBoolean.allocationSize(value.`drawerList`) +
+            FfiConverterSequenceString.allocationSize(value.`hiddenCategories`)
+    )
+
+    override fun write(value: SettingsView, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`showClock`, buf)
+            FfiConverterBoolean.write(value.`clockSmall`, buf)
+            FfiConverterBoolean.write(value.`showFavorites`, buf)
+            FfiConverterBoolean.write(value.`showSearchBar`, buf)
+            FfiConverterBoolean.write(value.`showFolderLabels`, buf)
+            FfiConverterUInt.write(value.`folderColumns`, buf)
+            FfiConverterBoolean.write(value.`glassBlur`, buf)
+            FfiConverterBoolean.write(value.`drawerList`, buf)
+            FfiConverterSequenceString.write(value.`hiddenCategories`, buf)
     }
 }
 

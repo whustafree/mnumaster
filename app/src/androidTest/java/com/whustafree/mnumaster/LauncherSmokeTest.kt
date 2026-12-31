@@ -3,6 +3,7 @@ package com.whustafree.mnumaster
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
@@ -42,11 +43,33 @@ class LauncherSmokeTest {
     }
 
     @Test
-    fun smartSearchOpensDrawerWithThemes() {
+    fun homeMenuOpensCustomizeOptions() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.onAllNodesWithText("⋮").onFirst().performClick()
+        rule.onNodeWithText(s.getString(R.string.customize)).performClick()
+        rule.onNodeWithText(s.getString(R.string.show_clock)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.folder_columns)).assertIsDisplayed()
+    }
+
+    @Test
+    fun drawerSettingsButtonOpensSettings() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
         rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
         rule.onNodeWithText("Smart search  ·  IA").performClick()
-        rule.onNodeWithText("IA").assertIsDisplayed()
-        rule.onNodeWithText("🎨").performClick()
+        rule.onAllNodesWithText("⋮").onLast().performClick()
+        rule.onAllNodesWithText(s.getString(R.string.settings)).onLast().performClick()
+        rule.onNodeWithText(s.getString(R.string.edit_categories)).assertIsDisplayed()
+    }
+
+    @Test
+    fun smartSearchOpensDrawerWithThemes() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 15_000) { anyFolderVisible() }
+        rule.onNodeWithText("Smart search  ·  IA").performClick()
+        rule.onNodeWithText(s.getString(R.string.all_apps_section)).assertIsDisplayed()
+        rule.onAllNodesWithText("⋮").onLast().performClick()
+        rule.onNodeWithText(s.getString(R.string.themes_button)).performClick()
         rule.onNodeWithText(strings.getString(R.string.new_theme)).performClick()
         rule.onNodeWithText(strings.getString(R.string.theme_opacity)).assertIsDisplayed()
     }

@@ -1,8 +1,8 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
 use crate::ai::{self, Proposal};
-use crate::backup::{self, BackupError, Snapshot, StoredTheme};
+use crate::backup::{self, BackupError, LauncherSettings, Snapshot, StoredTheme};
 use crate::classify::FolderType;
 use crate::folders::{AppEntry, Layout};
 use crate::search;
@@ -72,12 +72,43 @@ pub struct GlassThemeView {
     pub active: bool,
 }
 
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SettingsView {
+    pub show_clock: bool,
+    pub clock_small: bool,
+    pub show_favorites: bool,
+    pub show_search_bar: bool,
+    pub show_folder_labels: bool,
+    pub folder_columns: u32,
+    pub glass_blur: bool,
+    pub drawer_list: bool,
+    pub hidden_categories: Vec<String>,
+}
+
+impl From<LauncherSettings> for SettingsView {
+    fn from(s: LauncherSettings) -> Self {
+        Self {
+            show_clock: s.show_clock,
+            clock_small: s.clock_small,
+            show_favorites: s.show_favorites,
+            show_search_bar: s.show_search_bar,
+            show_folder_labels: s.show_folder_labels,
+            folder_columns: s.folder_columns,
+            glass_blur: s.glass_blur,
+            drawer_list: s.drawer_list,
+            hidden_categories: s.hidden_categories,
+        }
+    }
+}
+
 struct State {
     apps: Vec<AppEntry>,
     layout: Layout,
     hidden: BTreeSet<String>,
     themes: Vec<StoredTheme>,
     active_theme: Option<u64>,
+    settings: LauncherSettings,
+    folder_names: BTreeMap<String, String>,
     pending: Vec<(u64, Proposal)>,
     next_id: u64,
 }
@@ -173,6 +204,8 @@ impl Launcher {
                 hidden: BTreeSet::new(),
                 themes: default_themes(),
                 active_theme: Some(1),
+                settings: LauncherSettings::default(),
+                folder_names: BTreeMap::new(),
                 pending: Vec::new(),
                 next_id: 1,
             }),
@@ -192,6 +225,65 @@ impl Launcher {
             added: report.added.len() as u32,
             removed: report.removed.len() as u32,
         }
+    }
+
+    pub fn settings(&self) -> SettingsView {
+        lock(&self.state).settings.clone().into()
+    }
+
+    pub fn set_setting(&self, key: String, value: bool) -> Result<(), CoreError> {
+        let mut state = lock(&self.state);
+        let s = &mut state.settings;
+        match key.as_str() {
+            "show_clock" => s.show_clock = value,
+            "clock_small" => s.clock_small = value,
+            "show_favorites" => s.show_favorites = value,
+            "show_search_bar" => s.show_search_bar = value,
+            "show_folder_labels" => s.show_folder_labels = value,
+            "glass_blur" => s.glass_blur = value,
+            "drawer_list" => s.drawer_list = value,
+            _ => return Err(CoreError::InvalidInput { detail: format!("ajuste desconocido: {key}") }),
+        }
+        Ok(())
+    }
+
+    pub fn set_folder_columns(&self, columns: u32) -> Result<(), CoreError> {
+        if !(2..=4).contains(&columns) {
+            return Err(CoreError::InvalidInput { detail: "las columnas deben estar entre 2 y 4".into() });
+        }
+        lock(&self.state).settings.folder_columns = columns;
+        Ok(())
+    }
+
+    pub fn rename_folder(&self, folder_key: String, name: String) -> Result<(), CoreError> {
+        parse_folder(&folder_key)?;
+        let name = name.trim().to_string();
+        if name.is_empty() {
+            return Err(CoreError::InvalidInput { detail: "el nombre no puede estar vacío".into() });
+        }
+        lock(&self.state).folder_names.insert(folder_key, name);
+        Ok(())
+    }
+
+    pub fn default_folder_name(&self, folder_key: String) -> Result<String, CoreError> {
+        Ok(parse_folder(&folder_key)?.label_es().to_string())
+    }
+
+    pub fn set_category_hidden(&self, folder_key: String, hidden: bool) -> Result<(), CoreError> {
+        parse_folder(&folder_key)?;
+        let list = &mut lock(&self.state).settings.hidden_categories;
+        if hidden {
+            if !list.contains(&folder_key) { list.push(folder_key); }
+        } else {
+            list.retain(|k| k != &folder_key);
+        }
+        Ok(())
+    }
+
+    pub fn reset_settings(&self) {
+        let mut state = lock(&self.state);
+        state.settings = LauncherSettings::default();
+        state.folder_names.clear();
     }
 
     /// Todas las apps visibles, ordenadas por nombre (para el cajón).
@@ -215,6 +307,7 @@ impl Launcher {
         let sorted = state.sorted_visible_apps();
         FolderType::ALL
             .into_iter()
+            .filter(|f| !state.settings.hidden_categories.contains(&f.key().to_string()))
             .filter_map(|folder| {
                 let packages: Vec<String> = sorted
                     .iter()
@@ -223,7 +316,11 @@ impl Launcher {
                     .collect();
                 (!packages.is_empty()).then(|| FolderView {
                     key: folder.key().to_string(),
-                    name: folder.label_es().to_string(),
+                    name: state
+                        .folder_names
+                        .get(folder.key())
+                        .cloned()
+                        .unwrap_or_else(|| folder.label_es().to_string()),
                     packages,
                 })
             })
@@ -232,11 +329,16 @@ impl Launcher {
 
     /// Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
     pub fn all_folders(&self) -> Vec<FolderView> {
+        let state = lock(&self.state);
         FolderType::ALL
             .into_iter()
             .map(|folder| FolderView {
                 key: folder.key().to_string(),
-                name: folder.label_es().to_string(),
+                name: state
+                    .folder_names
+                    .get(folder.key())
+                    .cloned()
+                    .unwrap_or_else(|| folder.label_es().to_string()),
                 packages: Vec::new(),
             })
             .collect()
@@ -384,6 +486,8 @@ impl Launcher {
             themes: state.themes.clone(),
             active_theme: state.active_theme,
             hidden: state.hidden.iter().cloned().collect(),
+            settings: state.settings.clone(),
+            folder_names: state.folder_names.clone(),
         };
         backup::export(&snapshot).map_err(|_| CoreError::Storage {
             detail: "no se pudo guardar el estado".into(),
@@ -402,6 +506,8 @@ impl Launcher {
         state.themes = if snapshot.themes.is_empty() { default_themes() } else { snapshot.themes };
         state.active_theme = snapshot.active_theme.or(Some(1));
         state.hidden = snapshot.hidden.into_iter().collect();
+        state.settings = snapshot.settings;
+        state.folder_names = snapshot.folder_names;
         Ok(())
     }
 }
