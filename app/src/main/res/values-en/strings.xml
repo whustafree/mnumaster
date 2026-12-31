@@ -59,5 +59,13 @@
     <string name="enable_contacts">Enable contacts</string>
     <string name="all_apps_section">ALL APPLICATIONS</string>
     <string name="show_more">Show more</string>
+    <string name="drawer_sections">Sections</string>
+    <string name="drawer_side">Side rail</string>
+    <string name="left_panel_title">Left panel</string>
+    <string name="left_panel_empty">Choose the apps you want to see when swiping from the left edge</string>
+    <string name="configure_left_panel">Configure left panel</string>
+    <string name="left_panel_direct">Open the first app directly on swipe</string>
+    <string name="left_panel_hint">Swipe from the left edge or tap ‹ on the home screen</string>
+    <string name="swipe_left_hint">Swipe from the left edge to open your app panel</string>
     <string name="show_less">Show less</string>
 </resources>

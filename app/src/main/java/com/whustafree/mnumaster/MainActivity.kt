@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.graphics.drawable.toDrawable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
@@ -26,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -53,12 +53,14 @@ class MainActivity : ComponentActivity() {
 
 internal data class HomeState(
     val folders: List<FolderView> = emptyList(),
+    val allFolders: List<FolderView> = emptyList(),
     val labels: Map<String, String> = emptyMap(),
     val theme: GlassThemeView? = null,
     val settings: SettingsView = SettingsView(
         showClock = true, clockSmall = false, showFavorites = true, showSearchBar = true,
         showFolderLabels = true, folderColumns = 3u, glassBlur = true, drawerList = false,
-        hiddenCategories = emptyList(), weatherCity = "",
+        hiddenCategories = emptyList(), weatherCity = "", drawerSide = false,
+        leftPanelApps = emptyList(), leftPanelDirect = false,
     ),
 )
 
@@ -76,7 +78,7 @@ internal fun loadLauncherApps(pm: PackageManager): List<AppInfo> {
         .distinctBy { it.packageName }
 }
 
-private enum class Panel { NONE, MENU, CUSTOMIZE, SETTINGS, CATEGORIES, THEMES, HIDDEN }
+private enum class Panel { NONE, MENU, CUSTOMIZE, SETTINGS, CATEGORIES, THEMES, HIDDEN, LEFT_SETUP }
 
 @Composable
 private fun LauncherApp(initialAction: String?) {
@@ -89,15 +91,28 @@ private fun LauncherApp(initialAction: String?) {
     }
 
     var version by remember { mutableIntStateOf(0) }
+
+    // Solo sincroniza apps y escribe SQLite al arrancar o cuando cambia el conjunto de apps instaladas.
+    // Los cambios de tema, ajustes o carpetas NO reescriben las 155 filas de apps.
     LaunchedEffect(Unit) {
-        AppChangeNotifier.changes.collect { version++ }
+        suspend fun sync() = withContext(Dispatchers.IO) {
+            val summary = launcher.syncApps(loadLauncherApps(context.packageManager))
+            if (summary.added > 0u || summary.removed > 0u) StateStore.save(context, launcher)
+        }
+        sync()
+        version++
+        AppChangeNotifier.changes.collect {
+            sync()
+            version++
+        }
     }
+
+    // Refresco de solo lectura: nada de E/S pesada en cada cambio de la interfaz.
     val home by produceState(initialValue = HomeState(), version) {
         value = withContext(Dispatchers.IO) {
-            launcher.syncApps(loadLauncherApps(context.packageManager))
-            StateStore.save(context, launcher)
             HomeState(
                 folders = launcher.listFolders(locale),
+                allFolders = launcher.allFolders(locale),
                 labels = launcher.visibleApps().associate { it.packageName to it.label },
                 theme = launcher.activeTheme(),
                 settings = launcher.settings(),
@@ -115,15 +130,19 @@ private fun LauncherApp(initialAction: String?) {
         }
     }
 
+    val launchApp: (String) -> Unit = { pkg ->
+        context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
+    }
+
     var openFolder by remember { mutableStateOf<FolderView?>(null) }
     var folderOptions by remember { mutableStateOf<FolderView?>(null) }
     var drawer by remember { mutableStateOf(initialAction == "com.whustafree.mnumaster.OPEN_DRAWER") }
+    var leftPanel by remember { mutableStateOf(false) }
     var appOptions by remember { mutableStateOf<String?>(null) }
     var moveTarget by remember { mutableStateOf<String?>(null) }
     var proposal by remember { mutableStateOf<ProposalView?>(null) }
     var weather by remember { mutableStateOf<String?>(null) }
     var aiNano by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { aiNano = OnDeviceAi.available() }
     LaunchedEffect(home.settings.weatherCity) {
         weather = WeatherRepository.temperatureFor(home.settings.weatherCity)
     }
@@ -139,8 +158,14 @@ private fun LauncherApp(initialAction: String?) {
     }
     var confirmReset by remember { mutableStateOf(false) }
 
+    // Comprobar Gemini Nano solo cuando se abre Ajustes, no en el arranque en frío.
+    LaunchedEffect(panel) {
+        if (panel == Panel.SETTINGS) aiNano = withContext(Dispatchers.IO) { OnDeviceAi.available() }
+    }
+
     fun open(p: Panel) {
         drawer = false
+        leftPanel = false
         panel = p
     }
 
@@ -152,7 +177,9 @@ private fun LauncherApp(initialAction: String?) {
             onOpenFolder = { openFolder = it },
             onFolderOptions = { folderOptions = it },
             onOpenDrawer = { drawer = true },
+            onOpenLeftPanel = { leftPanel = true },
             onOpenMenu = { panel = Panel.MENU },
+            onLaunchApp = launchApp,
             weather = weather,
         )
 
@@ -160,12 +187,10 @@ private fun LauncherApp(initialAction: String?) {
             val current = home.folders.firstOrNull { it.key == folder.key } ?: folder
             DraggableFolderSheet(
                 folder = current,
-                allFolders = launcher.allFolders(locale),
+                allFolders = home.allFolders,
                 theme = home.theme,
                 labels = home.labels,
-                onLaunch = { pkg ->
-                    context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
-                },
+                onLaunch = launchApp,
                 onMove = { pkg, key -> mutate { it.moveApp(pkg, key) } },
                 onOptions = { pkg ->
                     openFolder = null
@@ -190,13 +215,21 @@ private fun LauncherApp(initialAction: String?) {
                 packageName = pkg,
                 label = home.labels[pkg] ?: pkg,
                 theme = home.theme,
-                onOpen = {
-                    context.packageManager.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) }
-                    appOptions = null
-                },
+                onOpen = { launchApp(pkg); appOptions = null },
                 onMove = { appOptions = null; moveTarget = pkg },
                 onHide = { mutate { it.setHidden(pkg, true) }; appOptions = null },
                 onDismiss = { appOptions = null },
+            )
+        }
+
+        if (leftPanel) {
+            LeftPanelSheet(
+                packages = home.settings.leftPanelApps,
+                labels = home.labels,
+                theme = home.theme,
+                onLaunch = { pkg -> launchApp(pkg); leftPanel = false },
+                onConfigure = { open(Panel.LEFT_SETUP) },
+                onDismiss = { leftPanel = false },
             )
         }
 
@@ -204,6 +237,7 @@ private fun LauncherApp(initialAction: String?) {
             DrawerSheet(
                 launcher = launcher,
                 folders = home.folders,
+                allFolders = home.allFolders,
                 theme = home.theme,
                 version = version,
                 proposal = proposal,
@@ -232,6 +266,7 @@ private fun LauncherApp(initialAction: String?) {
                 onAppLongClick = { pkg -> appOptions = pkg },
                 onMenu = { panel = Panel.MENU },
                 listMode = home.settings.drawerList,
+                sideMode = home.settings.drawerSide,
             )
         }
 
@@ -244,6 +279,7 @@ private fun LauncherApp(initialAction: String?) {
                 onThemes = { panel = Panel.THEMES },
                 onDrawer = { drawer = true; panel = Panel.NONE },
                 onHidden = { panel = Panel.HIDDEN },
+                onLeftPanel = { panel = Panel.LEFT_SETUP },
             )
             Panel.CUSTOMIZE -> CustomizeSheet(
                 settings = home.settings,
@@ -261,9 +297,29 @@ private fun LauncherApp(initialAction: String?) {
                 onCategories = { panel = Panel.CATEGORIES },
                 onThemes = { panel = Panel.THEMES },
                 onHidden = { panel = Panel.HIDDEN },
+                onLeftPanel = { panel = Panel.LEFT_SETUP },
                 onReset = { confirmReset = true },
                 onWeatherCity = { city -> mutate { it.setWeatherCity(city) } },
+                onDrawerStyle = { style ->
+                    mutate {
+                        it.setSetting("drawer_side", style == "side")
+                        it.setSetting("drawer_list", style == "list")
+                    }
+                },
                 aiStatus = stringResource(if (aiNano) R.string.ai_nano else R.string.ai_rules),
+                onDismiss = { panel = Panel.NONE },
+            )
+            Panel.LEFT_SETUP -> LeftPanelSetupSheet(
+                launcher = launcher,
+                labels = home.labels,
+                settings = home.settings,
+                theme = home.theme,
+                onApply = { packages, direct ->
+                    mutate {
+                        it.setLeftPanelApps(packages)
+                        it.setSetting("left_panel_direct", direct)
+                    }
+                },
                 onDismiss = { panel = Panel.NONE },
             )
             Panel.CATEGORIES -> CategoriesSheet(
@@ -320,7 +376,7 @@ private fun LauncherApp(initialAction: String?) {
 
         moveTarget?.let { pkg ->
             MoveSheet(
-                folders = launcher.allFolders(locale),
+                folders = home.allFolders,
                 theme = home.theme,
                 onPick = { key -> mutate { it.moveApp(pkg, key) }; moveTarget = null },
                 onHide = { mutate { it.setHidden(pkg, true) }; moveTarget = null },

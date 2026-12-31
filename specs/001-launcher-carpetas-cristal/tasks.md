@@ -41,6 +41,10 @@
 - [x] T024 Rendimiento y persistencia: arranque en frío ~2,0 s (~1,9 s con caché de iconos en disco); `clock_small=true` persiste tras `force-stop` y relanzamiento; base SQLite con 18 apps/filas verificada en el dispositivo
 - [x] T025 Otros: widget de reloj, atajos de la app, caché de iconos en disco, sección de Contactos en el cajón, componentes exportados cerrados (solo `MainActivity`), `lintDebug` 0 errores y 0 avisos
 
+- [x] T026 Velocidad: syncApps y escritura SQLite solo al arrancar/cambiar apps; búsqueda y carga de apps fuera del hilo principal; comprobación de Gemini Nano diferida a Ajustes; solo 4 iconos por carpeta en la home y el resto en segundo plano al abrir el cajón. Medido en Motorola Edge 70: home 76 ms, carpeta 159 ms, cajón 392 ms, arranque en frío ~0,9-1,0 s
+- [x] T027 Panel izquierdo configurable (`LeftPanel.kt`): deslizando desde el borde izquierdo o tocando ‹ se abren las apps elegidas desde Ajustes, con modo de apertura directa
+- [x] T028 Cajón lateral estilo Smart Launcher (`SideCategoryRail`): 3 estilos configurables (Secciones, Lateral, Lista)
+
 ## Estado
 
-- Todas las tareas verificadas en Android 14, 15, 16 y 17 (esta última en dispositivo real). Release firmado instalado y activo como launcher predeterminado en el Motorola Edge 70.
+- Todas las tareas verificadas: 8/8 pruebas en Android 14, 15, 16 (emuladores) y 17 (Motorola Edge 70). Build release firmado instalado y activo como launcher predeterminado en el teléfono.

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -120,6 +122,7 @@ internal fun FolderSheet(
 internal fun DrawerSheet(
     launcher: Launcher,
     folders: List<FolderView>,
+    allFolders: List<FolderView>,
     theme: GlassThemeView?,
     version: Int,
     proposal: ProposalView?,
@@ -131,19 +134,32 @@ internal fun DrawerSheet(
     onAppLongClick: (String) -> Unit,
     onMenu: () -> Unit,
     listMode: Boolean,
+    sideMode: Boolean,
 ) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
+    var results by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var contacts by remember { mutableStateOf<List<ContactItem>>(emptyList()) }
     var showAll by remember { mutableStateOf(false) }
     var showMoreContacts by remember { mutableStateOf(false) }
+    var sideKey by remember { mutableStateOf<String?>(null) }
     val requestPermissions = rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
     ) { contacts = ContactsRepository.load(context, 20) }
 
+    // Carga y búsqueda siempre en IO, nunca en composición (evita bloquear el hilo principal).
     LaunchedEffect(version) {
-        allApps = withContext(Dispatchers.IO) { launcher.visibleApps() }
+        allApps = withContext(Dispatchers.IO) {
+            val apps = launcher.visibleApps()
+            AppIcons.ensure(context, context.packageManager, apps.map { it.packageName })
+            apps
+        }
+    }
+    LaunchedEffect(query, allApps) {
+        results = if (query.isBlank()) allApps else withContext(Dispatchers.IO) { launcher.searchApps(query, 300u) }
+    }
+    LaunchedEffect(Unit) {
         contacts = withContext(Dispatchers.IO) { ContactsRepository.load(context, 20) }
     }
 
@@ -221,24 +237,75 @@ internal fun DrawerSheet(
                 )
             }
 
-            val results = if (query.isBlank()) allApps else launcher.searchApps(query, 300u)
-
-            if (query.isNotBlank()) {
-                // Búsqueda: cuadrícula o lista desde arriba, sin secciones
-                Spacer(Modifier.height(14.dp))
-                if (listMode) {
-                    LazyColumn(Modifier.weight(1f)) {
-                        items(results, key = { it.packageName }) { app -> AppListRow(app, text, launch, onAppLongClick) }
-                    }
-                } else {
-                    LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f)) {
-                        items(results, key = { it.packageName }) { app ->
-                            AppTile(app.packageName, app.label, text, { launch(app.packageName) }, { onAppLongClick(app.packageName) })
+            if (query.isNotBlank() || sideMode) {
+                // Búsqueda o modo lateral (riel de categorías a la derecha, como Smart Launcher)
+                Row(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        val visibleApps = if (sideKey == null || query.isNotBlank()) {
+                            results
+                        } else {
+                            val pkgs = folders.firstOrNull { it.key == sideKey }?.packages?.toSet().orEmpty()
+                            results.filter { it.packageName in pkgs }
                         }
+                        if (sideMode && sideKey == null && query.isBlank() && contacts.isNotEmpty()) {
+                            SectionHeader(stringResource(R.string.contacts_section), null, text, null)
+                            Column {
+                                contacts.take(2).forEach { contact ->
+                                    ContactRow(
+                                        contact = contact,
+                                        color = text,
+                                        onOpen = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_VIEW, "content://com.android.contacts/contacts/${contact.id}".toUri())
+                                                )
+                                            }
+                                        },
+                                        onCall = {
+                                            if (ContactsRepository.canCall(context)) {
+                                                runCatching { context.startActivity(Intent(Intent.ACTION_CALL, "tel:${contact.phone}".toUri())) }
+                                            } else {
+                                                requestPermissions.launch(arrayOf(Manifest.permission.CALL_PHONE))
+                                            }
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        if (sideMode && sideKey != null) {
+                            val name = folders.firstOrNull { it.key == sideKey }?.name.orEmpty()
+                            SectionHeader(name.uppercase(), "${visibleApps.size}", text, null)
+                        } else if (query.isBlank()) {
+                            SectionHeader(stringResource(R.string.all_apps_section), "${visibleApps.size}", text, null)
+                        }
+                        if (listMode) {
+                            LazyColumn(Modifier.weight(1f)) {
+                                items(visibleApps, key = { it.packageName }) { app ->
+                                    AppListRow(app, text, launch, onAppLongClick)
+                                }
+                            }
+                        } else {
+                            LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f)) {
+                                items(visibleApps, key = { it.packageName }) { app ->
+                                    AppTile(app.packageName, labels[app.packageName] ?: app.label, text,
+                                        { launch(app.packageName) }, { onAppLongClick(app.packageName) })
+                                }
+                            }
+                        }
+                    }
+                    if (sideMode && query.isBlank()) {
+                        Spacer(Modifier.size(10.dp))
+                        SideCategoryRail(
+                            categories = allFolders,
+                            selectedKey = sideKey,
+                            color = text,
+                            onSelect = { sideKey = it },
+                        )
                     }
                 }
             } else {
-                // Cajón estilo Smart Launcher: secciones con encabezado y apps desde arriba
+                // Cajón clásico: secciones apiladas con encabezado y divisor
                 LazyColumn(Modifier.weight(1f)) {
                     if (contacts.isNotEmpty()) {
                         item {
@@ -324,6 +391,48 @@ internal fun DrawerSheet(
             }
         }
     }
+}
+
+/** Riel vertical de categorías a la derecha del cajón, inspirado en ScrollLetterIndex de Smart Launcher. */
+@Composable
+private fun SideCategoryRail(
+    categories: List<FolderView>,
+    selectedKey: String?,
+    color: Color,
+    onSelect: (String?) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(72.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        item {
+            RailChip("Todas", selectedKey == null, color) { onSelect(null) }
+        }
+        items(categories, key = { it.key }) { folder ->
+            RailChip(folder.name.take(2).uppercase(), selectedKey == folder.key, color) { onSelect(folder.key) }
+        }
+    }
+}
+
+@Composable
+private fun RailChip(label: String, selected: Boolean, color: Color, onClick: () -> Unit) {
+    Text(
+        text = label,
+        color = if (selected) Color.Black else color,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) Color.White else Color(0x33000000))
+            .border(1.dp, GlassPalette.border(null), RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(top = 14.dp),
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable

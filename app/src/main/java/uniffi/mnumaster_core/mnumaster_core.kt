@@ -777,6 +777,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_hidden(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_left_panel_apps(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_setting(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_weather_city(
@@ -863,6 +865,8 @@ internal object UniffiLib {
     external fun uniffi_mnumaster_core_fn_method_launcher_set_folder_columns(`ptr`: Long,`columns`: Int,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_hidden(`ptr`: Long,`packageName`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_left_panel_apps(`ptr`: Long,`packages`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_setting(`ptr`: Long,`key`: RustBuffer.ByValue,`value`: Byte,uniffi_out_err: Pointer, 
     ): Unit
@@ -1057,6 +1061,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_hidden() and 0xFFFF) != 64421) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_left_panel_apps() and 0xFFFF) != 12229) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_setting() and 0xFFFF) != 19063) {
@@ -1595,6 +1602,8 @@ public interface LauncherInterface {
     
     fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
     
+    fun `setLeftPanelApps`(`packages`: List<kotlin.String>)
+    
     fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
     
     fun `setWeatherCity`(`city`: kotlin.String)
@@ -2068,6 +2077,19 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     
 
+    override fun `setLeftPanelApps`(`packages`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_left_panel_apps(
+        it,
+        
+        FfiConverterSequenceString.lower(`packages`),_status)
+}
+    }
+    
+    
+
     
     @Throws(CoreException::class)override fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
         = 
@@ -2461,6 +2483,12 @@ data class SettingsView (
     var `hiddenCategories`: List<kotlin.String>
     , 
     var `weatherCity`: kotlin.String
+    , 
+    var `drawerSide`: kotlin.Boolean
+    , 
+    var `leftPanelApps`: List<kotlin.String>
+    , 
+    var `leftPanelDirect`: kotlin.Boolean
     
 ){
     
@@ -2487,6 +2515,9 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -2500,7 +2531,10 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.allocationSize(value.`glassBlur`) +
             FfiConverterBoolean.allocationSize(value.`drawerList`) +
             FfiConverterSequenceString.allocationSize(value.`hiddenCategories`) +
-            FfiConverterString.allocationSize(value.`weatherCity`)
+            FfiConverterString.allocationSize(value.`weatherCity`) +
+            FfiConverterBoolean.allocationSize(value.`drawerSide`) +
+            FfiConverterSequenceString.allocationSize(value.`leftPanelApps`) +
+            FfiConverterBoolean.allocationSize(value.`leftPanelDirect`)
     )
 
     override fun write(value: SettingsView, buf: ByteBuffer) {
@@ -2514,6 +2548,9 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.write(value.`drawerList`, buf)
             FfiConverterSequenceString.write(value.`hiddenCategories`, buf)
             FfiConverterString.write(value.`weatherCity`, buf)
+            FfiConverterBoolean.write(value.`drawerSide`, buf)
+            FfiConverterSequenceString.write(value.`leftPanelApps`, buf)
+            FfiConverterBoolean.write(value.`leftPanelDirect`, buf)
     }
 }
 

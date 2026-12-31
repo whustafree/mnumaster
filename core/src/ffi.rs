@@ -84,6 +84,9 @@ pub struct SettingsView {
     pub drawer_list: bool,
     pub hidden_categories: Vec<String>,
     pub weather_city: String,
+    pub drawer_side: bool,
+    pub left_panel_apps: Vec<String>,
+    pub left_panel_direct: bool,
 }
 
 impl From<LauncherSettings> for SettingsView {
@@ -99,6 +102,9 @@ impl From<LauncherSettings> for SettingsView {
             drawer_list: s.drawer_list,
             hidden_categories: s.hidden_categories,
             weather_city: s.weather_city,
+            drawer_side: s.drawer_side,
+            left_panel_apps: s.left_panel_apps,
+            left_panel_direct: s.left_panel_direct,
         }
     }
 }
@@ -259,9 +265,22 @@ impl Launcher {
             "show_folder_labels" => s.show_folder_labels = value,
             "glass_blur" => s.glass_blur = value,
             "drawer_list" => s.drawer_list = value,
+            "drawer_side" => s.drawer_side = value,
+            "left_panel_direct" => s.left_panel_direct = value,
             _ => return Err(CoreError::InvalidInput { detail: format!("ajuste desconocido: {key}") }),
         }
         Ok(())
+    }
+
+    pub fn set_left_panel_apps(&self, packages: Vec<String>) {
+        let mut state = lock(&self.state);
+        let visible: BTreeSet<String> = state
+            .apps
+            .iter()
+            .filter(|a| !state.is_visible(&a.package))
+            .map(|a| a.package.clone())
+            .collect();
+        state.settings.left_panel_apps = packages.into_iter().filter(|p| visible.contains(p)).collect();
     }
 
     pub fn set_weather_city(&self, city: String) {

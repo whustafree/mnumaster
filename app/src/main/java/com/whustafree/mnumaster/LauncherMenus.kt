@@ -120,6 +120,7 @@ internal fun HomeMenuSheet(
     onThemes: () -> Unit,
     onDrawer: () -> Unit,
     onHidden: () -> Unit,
+    onLeftPanel: () -> Unit,
 ) {
     SheetScaffold(theme, stringResource(R.string.menu), onDismiss) {
         val text = GlassPalette.text(theme)
@@ -127,6 +128,7 @@ internal fun HomeMenuSheet(
         MenuRow(stringResource(R.string.themes_button), text, onThemes)
         MenuRow(stringResource(R.string.apps_button), text, onDrawer)
         MenuRow(stringResource(R.string.hidden_apps), text, onHidden)
+        MenuRow(stringResource(R.string.configure_left_panel), text, onLeftPanel)
         MenuRow(stringResource(R.string.settings), text, onSettings)
     }
 }
@@ -180,8 +182,10 @@ internal fun SettingsSheet(
     onCategories: () -> Unit,
     onThemes: () -> Unit,
     onHidden: () -> Unit,
+    onLeftPanel: () -> Unit,
     onReset: () -> Unit,
     onWeatherCity: (String) -> Unit,
+    onDrawerStyle: (String) -> Unit,
     aiStatus: String,
     onDismiss: () -> Unit,
 ) {
@@ -193,14 +197,36 @@ internal fun SettingsSheet(
         MenuRow(stringResource(R.string.themes_button), text, onThemes)
         MenuRow(stringResource(R.string.edit_categories), text, onCategories)
         MenuRow(stringResource(R.string.hidden_apps), text, onHidden)
+        MenuRow(stringResource(R.string.configure_left_panel), text, onLeftPanel)
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.drawer_title), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
-        ToggleRow(stringResource(R.string.drawer_list), settings.drawerList, text) { onToggle("drawer_list", it) }
+        val style = when {
+            settings.drawerSide -> "side"
+            settings.drawerList -> "list"
+            else -> "sections"
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf("sections" to R.string.drawer_sections, "side" to R.string.drawer_side, "list" to R.string.drawer_list)
+                .forEach { (key, label) ->
+                    Text(
+                        stringResource(label),
+                        color = if (style == key) Color.Black else text,
+                        fontSize = 13.sp,
+                        modifier = Modifier
+                            .background(
+                                if (style == key) Color.White else Color(0x22000000),
+                                RoundedCornerShape(12.dp),
+                            )
+                            .clickable { onDrawerStyle(key) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+        }
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.gestures), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
         Text(stringResource(R.string.swipe_up_hint), color = text.copy(alpha = 0.8f), fontSize = 13.sp)
+        Text(stringResource(R.string.swipe_left_hint), color = text.copy(alpha = 0.8f), fontSize = 13.sp)
         Text(stringResource(R.string.long_press_hint), color = text.copy(alpha = 0.8f), fontSize = 13.sp)
-        Spacer(Modifier.height(6.dp))
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.weather_city), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
         OutlinedTextField(

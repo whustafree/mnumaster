@@ -68,6 +68,28 @@ class LauncherSmokeTest {
     }
 
     @Test
+    fun leftPanelOpensAndOffersConfiguration() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
+        rule.onNodeWithText("‹").performClick()
+        rule.onNodeWithText(s.getString(R.string.left_panel_title)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.settings)).performClick()
+        rule.onNodeWithText(s.getString(R.string.left_panel_direct)).assertIsDisplayed()
+    }
+
+    @Test
+    fun drawerCanSwitchToSideCategories() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
+        rule.onNodeWithText("Smart search  ·  IA").performClick()
+        rule.onAllNodesWithText("⋮").onLast().performClick()
+        rule.onAllNodesWithText(s.getString(R.string.settings)).onLast().performClick()
+        rule.onNodeWithText(s.getString(R.string.drawer_side)).performClick()
+        rule.onNodeWithText(s.getString(R.string.cancel)).performClick()
+        rule.onNodeWithText("Todas").assertIsDisplayed()
+    }
+
+    @Test
     fun smartSearchOpensDrawerWithThemes() {
         val s = InstrumentationRegistry.getInstrumentation().targetContext
         rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }

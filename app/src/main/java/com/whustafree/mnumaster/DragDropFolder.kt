@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -85,7 +86,21 @@ internal fun DraggableFolderSheet(
                 .padding(top = 120.dp),
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(folder.name, color = text, fontSize = 24.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(folder.name, color = text, fontSize = 24.sp, modifier = Modifier.weight(1f))
+                    Text(
+                        "✕",
+                        color = text,
+                        fontSize = 20.sp,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0x33000000))
+                            .clickable(onClick = onDismiss)
+                            .padding(top = 6.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "${folder.packages.size} apps · arrastra una app a una carpeta de abajo",

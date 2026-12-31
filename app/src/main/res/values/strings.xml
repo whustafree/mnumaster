@@ -59,5 +59,13 @@
     <string name="enable_contacts">Activar contactos</string>
     <string name="all_apps_section">TODAS LAS APLICACIONES</string>
     <string name="show_more">Mostrar más</string>
+    <string name="drawer_sections">Secciones</string>
+    <string name="drawer_side">Lateral</string>
+    <string name="left_panel_title">Panel izquierdo</string>
+    <string name="left_panel_empty">Elige las apps que quieres ver al deslizar desde el borde izquierdo</string>
+    <string name="configure_left_panel">Configurar panel izquierdo</string>
+    <string name="left_panel_direct">Abrir la primera app directamente al deslizar</string>
+    <string name="left_panel_hint">Desliza desde el borde izquierdo o toca ‹ en la pantalla principal</string>
+    <string name="swipe_left_hint">Desliza desde el borde izquierdo para abrir tu panel de apps</string>
     <string name="show_less">Mostrar menos</string>
 </resources>

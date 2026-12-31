@@ -26,6 +26,12 @@ pub struct LauncherSettings {
     pub hidden_categories: Vec<String>,
     #[serde(default)]
     pub weather_city: String,
+    #[serde(default)]
+    pub drawer_side: bool,
+    #[serde(default)]
+    pub left_panel_apps: Vec<String>,
+    #[serde(default)]
+    pub left_panel_direct: bool,
 }
 
 impl Default for LauncherSettings {
@@ -41,6 +47,9 @@ impl Default for LauncherSettings {
             drawer_list: false,
             hidden_categories: Vec::new(),
             weather_city: String::new(),
+            drawer_side: false,
+            left_panel_apps: Vec::new(),
+            left_panel_direct: false,
         }
     }
 }

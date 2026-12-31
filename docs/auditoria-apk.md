@@ -50,6 +50,28 @@ Herramientas: REA + JADX headless 0.8.0 (`inspect-android-package`, `inspect-apk
 | 13 | Pruebas de rendimiento y persistencia | Arranque ~2,0 s / ~1,9 s con caché; `clock_small` persiste tras `force-stop`; 5/5 en API 34/35/36 |
 | 14 | Temperatura junto a la fecha | `WeatherRepository.kt` (Open-Meteo), solo si el usuario configura una ciudad |
 
+## Ronda de velocidad, panel izquierdo y cajón lateral
+
+Mediciones en Motorola Edge 70 (Android 17), antes → después:
+
+| Métrica | Antes | Después |
+|---|---|---|
+| Home visible | 90–100 ms | **76–89 ms** |
+| Hoja de carpeta | 137 ms | **136–159 ms** |
+| Cajón visible | 317–393 ms | **392 ms** (incluye riel lateral) |
+| Arranque en frío (`am start -W`) | ~995 ms | **~970–1008 ms** |
+
+Optimizaciones aplicadas:
+- `syncApps` y la escritura completa de SQLite solo ocurren al arrancar o si `SyncSummary` reporta apps añadidas/eliminadas (antes se reescribían las 155 filas en cada cambio de ajuste o tema).
+- `produceState(version)` pasó a ser de solo lectura; `launcher.searchApps` y `launcher.allFolders` salieron del hilo principal.
+- Comprobación de Gemini Nano (`Generation.getClient().checkStatus()`) diferida hasta abrir Ajustes, fuera del arranque en frío.
+- En la home se decodifican solo los 4 iconos de vista previa por carpeta + favoritos; el resto se cargan en IO al abrir el cajón, con caché PNG en disco.
+
+Funciones nuevas tomadas del original:
+- **Panel izquierdo configurable** (`LeftPanel.kt`, inspirado en `FeedRssPanel`): ‹ o deslizamiento desde el borde izquierdo abre las apps elegidas en Ajustes; modo opcional de apertura directa de la primera app.
+- **Cajón lateral** (`SideCategoryRail`, inspirado en `ScrollLetterIndex`): riel vertical de categorías a la derecha + cuadrícula de la categoría seleccionada. Ajustes ofrece 3 estilos: Secciones, Lateral y Lista.
+- Lista de mejoras pendientes extraídas del APK original: `docs/mejoras-smart-launcher.md`.
+
 ## Límites
 
 - El análisis de REA es estático: no observa ejecución. La firma del release es autofirmada (clave local en `~/.mnumaster/release.jks`), no una clave de Google Play.

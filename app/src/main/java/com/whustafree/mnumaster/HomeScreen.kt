@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,13 +63,17 @@ internal fun HomeScreen(
     onOpenFolder: (FolderView) -> Unit,
     onFolderOptions: (FolderView) -> Unit,
     onOpenDrawer: () -> Unit,
+    onOpenLeftPanel: () -> Unit,
     onOpenMenu: () -> Unit,
+    onLaunchApp: (String) -> Unit,
     weather: String?,
 ) {
     val context = LocalContext.current
     val pm = context.packageManager
     LaunchedEffect(folders) {
-        AppIcons.ensure(context, pm, folders.flatMap { it.packages } + FAVORITE_HINTS)
+        // Solo decodificamos al arrancar los iconos que se ven en la home;
+        // el resto se cargan en segundo plano cuando se abre el cajón.
+        AppIcons.ensure(context, pm, folders.flatMap { it.packages.take(4) } + FAVORITE_HINTS)
     }
 
     WallpaperBackground {
@@ -85,13 +90,45 @@ internal fun HomeScreen(
                         }
                     }
                 }
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures { change, dragAmount ->
+                        val startX = change.position.x - dragAmount
+                        if (dragAmount > 18f && startX < 120f) {
+                            change.consume()
+                            if (settings.leftPanelDirect && settings.leftPanelApps.isNotEmpty()) {
+                                onLaunchApp(settings.leftPanelApps.first())
+                            } else {
+                                onOpenLeftPanel()
+                            }
+                        }
+                    }
+                }
                 .combinedClickable(onClick = {}, onLongClick = onOpenMenu),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Text(
+                    text = "‹",
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 26.sp,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0x33000000))
+                        .clickable(onClick = {
+                            if (settings.leftPanelDirect && settings.leftPanelApps.isNotEmpty()) {
+                                onLaunchApp(settings.leftPanelApps.first())
+                            } else {
+                                onOpenLeftPanel()
+                            }
+                        })
+                        .padding(bottom = 4.dp),
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.weight(1f))
                 Text(
                     text = "⋮",
                     color = Color.White.copy(alpha = 0.8f),
