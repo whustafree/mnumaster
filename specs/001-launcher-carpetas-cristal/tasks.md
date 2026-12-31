@@ -28,19 +28,19 @@
 - [x] T016 Órdenes IA: Gemini Nano en dispositivo (`com.google.mlkit:genai-prompt`) con respaldo al motor de reglas; propuesta con explicación y botones Aceptar/Rechazar
 - [x] T017 Textos y nombres de carpeta en español e inglés según el idioma del sistema
 - [x] T018 Compose UI Tests (5): carpetas, abrir carpeta, menú/personalización, ajustes desde el cajón, cajón y temas
-- [x] T018b Compose UI Test en API 37: 3/3 en dispositivo real Motorola Edge 70 (Android 17) con la versión anterior a esta última tanda; pendiente repetir con el build final cuando el teléfono vuelva a conectarse
+- [x] T018b Compose UI Test en API 37: 5/5 en dispositivo real Motorola Edge 70 (Android 17) con el build final
 
 ## Fase 3 — Verificación
 
 - [x] T019 `cargo test` del núcleo: 35 pruebas OK
 - [x] T020 `cargo clippy --all-targets -- -D warnings` sin warnings
 - [x] T021a APK de depuración y **release firmado** (`assembleRelease` con R8, esquemas v1+v2+v3) compilan
-- [x] T021b Pruebas de interfaz: 5/5 en API 34, 35 y 36 (emuladores) tras todos los cambios
+- [x] T021b Pruebas de interfaz: 5/5 en API 34, 35, 36 (emuladores) y 37 (dispositivo real) tras todos los cambios
 - [x] T022 Revisión de red: no se envían listas de apps. Se eliminaron los componentes de `datatransport` de ML Kit para bloquear su telemetría. `INTERNET` solo se usa si el usuario configura una ciudad para el clima; la IA es local y no envía órdenes a servidores
 - [x] T023 Pruebas en Android 15 (API 35) y 16 (API 36): 5/5 en cada una
 - [x] T024 Rendimiento y persistencia: arranque en frío ~2,0 s (~1,9 s con caché de iconos en disco); `clock_small=true` persiste tras `force-stop` y relanzamiento; base SQLite con 18 apps/filas verificada en el dispositivo
 - [x] T025 Otros: widget de reloj, atajos de la app, caché de iconos en disco, sección de Contactos en el cajón, componentes exportados cerrados (solo `MainActivity`), `lintDebug` 0 errores y 0 avisos
 
-## Pendiente
+## Estado
 
-- Repetir las 5 pruebas en el Motorola Edge 70 (Android 17) con el build final cuando se reconecte el dispositivo (T018b).
+- Todas las tareas verificadas en Android 14, 15, 16 y 17 (esta última en dispositivo real). Release firmado instalado y activo como launcher predeterminado en el Motorola Edge 70.

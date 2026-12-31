@@ -53,4 +53,4 @@ Herramientas: REA + JADX headless 0.8.0 (`inspect-android-package`, `inspect-apk
 ## Límites
 
 - El análisis de REA es estático: no observa ejecución. La firma del release es autofirmada (clave local en `~/.mnumaster/release.jks`), no una clave de Google Play.
-- Las 5 pruebas en API 37 se verificaron en el Motorola Edge 70 antes de esta última tanda; el teléfono estaba desconectado al cerrar esta auditoría, así que queda pendiente repetirlas con el build final.
+- Verificación final: las 5 pruebas pasan en API 37 (Motorola Edge 70) con el build final, y el APK release firmado quedó instalado y activo como launcher predeterminado.
