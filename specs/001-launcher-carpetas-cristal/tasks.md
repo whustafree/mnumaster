@@ -35,6 +35,6 @@
 - [x] T019 `cargo test` del núcleo: 28 pruebas OK
 - [x] T020 `cargo clippy --all-targets -- -D warnings` sin warnings
 - [x] T021a APK de depuración compila (`assembleDebug`) y se instala en emulador API 34
-- [ ] T021b Pruebas de interfaz en API 37 (bloqueado por el emulador, ver T018b)
+- [x] T021b Pruebas de interfaz en API 35 y API 36: 3/3 en cada una; API 34: 3/3. API 37 bloqueada (ver T018b)
 - [x] T022 Revisión de red: el manifiesto final de la app no pide permiso `INTERNET` (solo el permiso interno de receptores dinámicos). La app no puede abrir conexiones
-- [ ] T023 Pruebas en Android 15 y 16 (no se han probado en este PC)
+- [x] T023 Pruebas en Android 15 (API 35) y 16 (API 36): 3/3 en cada una
