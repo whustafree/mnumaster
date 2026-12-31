@@ -121,6 +121,7 @@ internal fun HomeMenuSheet(
     onDrawer: () -> Unit,
     onHidden: () -> Unit,
     onLeftPanel: () -> Unit,
+    onMore: () -> Unit,
 ) {
     SheetScaffold(theme, stringResource(R.string.menu), onDismiss) {
         val text = GlassPalette.text(theme)
@@ -130,6 +131,7 @@ internal fun HomeMenuSheet(
         MenuRow(stringResource(R.string.hidden_apps), text, onHidden)
         MenuRow(stringResource(R.string.configure_left_panel), text, onLeftPanel)
         MenuRow(stringResource(R.string.settings), text, onSettings)
+        MenuRow(stringResource(R.string.more_options), text, onMore)
     }
 }
 
@@ -183,6 +185,7 @@ internal fun SettingsSheet(
     onThemes: () -> Unit,
     onHidden: () -> Unit,
     onLeftPanel: () -> Unit,
+    onMore: () -> Unit,
     onReset: () -> Unit,
     onWeatherCity: (String) -> Unit,
     onDrawerStyle: (String) -> Unit,
@@ -198,6 +201,7 @@ internal fun SettingsSheet(
         MenuRow(stringResource(R.string.edit_categories), text, onCategories)
         MenuRow(stringResource(R.string.hidden_apps), text, onHidden)
         MenuRow(stringResource(R.string.configure_left_panel), text, onLeftPanel)
+        MenuRow(stringResource(R.string.more_options), text, onMore)
         Spacer(Modifier.height(6.dp))
         Text(stringResource(R.string.drawer_title), color = text.copy(alpha = 0.7f), fontSize = 13.sp)
         val style = when {
@@ -315,6 +319,7 @@ internal fun AppOptionsSheet(
     packageName: String,
     label: String,
     theme: GlassThemeView?,
+    previews: List<String>,
     onOpen: () -> Unit,
     onMove: () -> Unit,
     onHide: () -> Unit,
@@ -330,6 +335,13 @@ internal fun AppOptionsSheet(
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
             onDismiss()
         }
+        if (previews.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.notification_previews_title), color = text.copy(alpha = 0.7f), fontSize = 12.sp)
+            previews.forEach { preview ->
+                Text("• $preview", color = text.copy(alpha = 0.9f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp))
+            }
+        }
     }
 }
 
@@ -340,6 +352,7 @@ internal fun FolderOptionsSheet(
     theme: GlassThemeView?,
     onRename: (String) -> Unit,
     onHide: () -> Unit,
+    onCustomize: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var editing by remember { mutableStateOf(false) }
@@ -353,6 +366,7 @@ internal fun FolderOptionsSheet(
             }) { Text(stringResource(R.string.save), color = text) }
         } else {
             MenuRow(stringResource(R.string.rename_folder), text) { editing = true }
+            MenuRow(stringResource(R.string.customize_folder), text) { onCustomize() }
             MenuRow(stringResource(R.string.hide_category), text) { onHide(); onDismiss() }
         }
     }

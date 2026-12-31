@@ -1,8 +1,8 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Mutex;
 
 use crate::ai::{self, Proposal};
-use crate::backup::{self, BackupError, LauncherSettings, Snapshot, StoredTheme};
+use crate::backup::{self, BackupError, FolderCustom, LauncherSettings, Snapshot, Sticker, StoredTheme, WidgetPlacement};
 use crate::classify::FolderType;
 use crate::folders::{AppEntry, Layout};
 use crate::search;
@@ -73,6 +73,76 @@ pub struct GlassThemeView {
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
+pub struct FolderCustomView {
+    pub icon_package: String,
+    pub tint_argb: Option<u32>,
+    pub preview_style: String,
+    pub tap_first_app: bool,
+}
+
+impl From<FolderCustom> for FolderCustomView {
+    fn from(c: FolderCustom) -> Self {
+        Self {
+            icon_package: c.icon_package,
+            tint_argb: c.tint_argb,
+            preview_style: c.preview_style,
+            tap_first_app: c.tap_first_app,
+        }
+    }
+}
+
+impl From<FolderCustomView> for FolderCustom {
+    fn from(c: FolderCustomView) -> Self {
+        Self {
+            icon_package: c.icon_package,
+            tint_argb: c.tint_argb,
+            preview_style: c.preview_style,
+            tap_first_app: c.tap_first_app,
+        }
+    }
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct StickerView {
+    pub kind: String,
+    pub content: String,
+    pub x: f32,
+    pub y: f32,
+    pub scale: f32,
+}
+
+impl From<Sticker> for StickerView {
+    fn from(s: Sticker) -> Self {
+        Self { kind: s.kind, content: s.content, x: s.x, y: s.y, scale: s.scale }
+    }
+}
+
+impl From<StickerView> for Sticker {
+    fn from(s: StickerView) -> Self {
+        Self { kind: s.kind, content: s.content, x: s.x, y: s.y, scale: s.scale }
+    }
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct WidgetView {
+    pub provider: String,
+    pub app_widget_id: i32,
+    pub page: String,
+}
+
+impl From<WidgetPlacement> for WidgetView {
+    fn from(w: WidgetPlacement) -> Self {
+        Self { provider: w.provider, app_widget_id: w.app_widget_id, page: w.page }
+    }
+}
+
+impl From<WidgetView> for WidgetPlacement {
+    fn from(w: WidgetView) -> Self {
+        Self { provider: w.provider, app_widget_id: w.app_widget_id, page: w.page }
+    }
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
 pub struct SettingsView {
     pub show_clock: bool,
     pub clock_small: bool,
@@ -87,6 +157,26 @@ pub struct SettingsView {
     pub drawer_side: bool,
     pub left_panel_apps: Vec<String>,
     pub left_panel_direct: bool,
+    pub favorites: Vec<String>,
+    pub pages: Vec<String>,
+    pub default_page: String,
+    pub ambient_theme: bool,
+    pub notification_badges: bool,
+    pub private_pin: String,
+    pub gestures: HashMap<String, String>,
+    pub page_transition: String,
+    pub grayscale: bool,
+    pub landscape_layout: bool,
+    pub infinite_scroll: bool,
+    pub font_choice: String,
+    pub font_scale: f32,
+    pub weather_details: bool,
+    pub search_engines: Vec<String>,
+    pub news_feeds: Vec<String>,
+    pub stickers: Vec<StickerView>,
+    pub widgets: Vec<WidgetView>,
+    pub widget_stack_cover: bool,
+    pub folder_custom: HashMap<String, FolderCustomView>,
 }
 
 impl From<LauncherSettings> for SettingsView {
@@ -105,6 +195,26 @@ impl From<LauncherSettings> for SettingsView {
             drawer_side: s.drawer_side,
             left_panel_apps: s.left_panel_apps,
             left_panel_direct: s.left_panel_direct,
+            favorites: s.favorites,
+            pages: s.pages,
+            default_page: s.default_page,
+            ambient_theme: s.ambient_theme,
+            notification_badges: s.notification_badges,
+            private_pin: s.private_pin,
+            gestures: s.gestures.into_iter().collect(),
+            page_transition: s.page_transition,
+            grayscale: s.grayscale,
+            landscape_layout: s.landscape_layout,
+            infinite_scroll: s.infinite_scroll,
+            font_choice: s.font_choice,
+            font_scale: s.font_scale,
+            weather_details: s.weather_details,
+            search_engines: s.search_engines,
+            news_feeds: s.news_feeds,
+            stickers: s.stickers.into_iter().map(Into::into).collect(),
+            widgets: s.widgets.into_iter().map(Into::into).collect(),
+            widget_stack_cover: s.widget_stack_cover,
+            folder_custom: s.folder_custom.into_iter().map(|(k, v)| (k, v.into())).collect(),
         }
     }
 }
@@ -154,19 +264,28 @@ impl State {
 }
 
 pub(crate) fn default_themes() -> Vec<StoredTheme> {
-    vec![StoredTheme {
-        id: 1,
-        name: "Cristal oscuro".into(),
-        tint_argb: 0xFF1A_1F3B,
-        opacity: 0.7,
-        border_argb: 0x66FF_FFFF,
-        text_argb: 0xFFFF_FFFF,
-    }]
+    vec![
+        StoredTheme { id: 1, name: "Cristal oscuro".into(), tint_argb: 0xFF1A_1F3B, opacity: 0.7, border_argb: 0x66FF_FFFF, text_argb: 0xFFFF_FFFF },
+        StoredTheme { id: 2, name: "Cristal claro".into(), tint_argb: 0xFFE8EDF8, opacity: 0.72, border_argb: 0x66000000, text_argb: 0xFF101522 },
+        StoredTheme { id: 3, name: "Amatista".into(), tint_argb: 0xFF3B1A2F, opacity: 0.7, border_argb: 0x80FFB3D9, text_argb: 0xFFFF_FFFF },
+        StoredTheme { id: 4, name: "Esmeralda".into(), tint_argb: 0xFF0F3B2E, opacity: 0.7, border_argb: 0x80B8FFC4, text_argb: 0xFFFF_FFFF },
+        StoredTheme { id: 5, name: "Índigo".into(), tint_argb: 0xFF1A2F3B, opacity: 0.68, border_argb: 0x80A8E6FF, text_argb: 0xFFFF_FFFF },
+        StoredTheme { id: 6, name: "Obsidiana".into(), tint_argb: 0xFF000000, opacity: 0.85, border_argb: 0x33FFFFFF, text_argb: 0xFFFF_FFFF },
+    ]
 }
 
 #[derive(uniffi::Object)]
 pub struct Launcher {
     state: Mutex<State>,
+}
+
+fn hash_pin(pin: &str) -> String {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in pin.as_bytes() {
+        h ^= *b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    format!("{:016x}", h)
 }
 
 fn lock(m: &Mutex<State>) -> std::sync::MutexGuard<'_, State> {
@@ -267,6 +386,13 @@ impl Launcher {
             "drawer_list" => s.drawer_list = value,
             "drawer_side" => s.drawer_side = value,
             "left_panel_direct" => s.left_panel_direct = value,
+            "ambient_theme" => s.ambient_theme = value,
+            "notification_badges" => s.notification_badges = value,
+            "grayscale" => s.grayscale = value,
+            "landscape_layout" => s.landscape_layout = value,
+            "infinite_scroll" => s.infinite_scroll = value,
+            "weather_details" => s.weather_details = value,
+            "widget_stack_cover" => s.widget_stack_cover = value,
             _ => return Err(CoreError::InvalidInput { detail: format!("ajuste desconocido: {key}") }),
         }
         Ok(())
@@ -277,10 +403,138 @@ impl Launcher {
         let visible: BTreeSet<String> = state
             .apps
             .iter()
-            .filter(|a| !state.is_visible(&a.package))
+            .filter(|a| state.is_visible(&a.package))
             .map(|a| a.package.clone())
             .collect();
         state.settings.left_panel_apps = packages.into_iter().filter(|p| visible.contains(p)).collect();
+    }
+
+    /// Reemplaza la fila de favoritos (iconos de la barra) por las apps elegidas, en ese orden.
+    pub fn set_favorites(&self, packages: Vec<String>) -> Result<(), CoreError> {
+        let mut state = lock(&self.state);
+        if packages.len() > 6 {
+            return Err(CoreError::InvalidInput { detail: "máximo 6 favoritos".into() });
+        }
+        let visible: BTreeSet<String> = state.apps.iter()
+            .filter(|a| state.is_visible(&a.package))
+            .map(|a| a.package.clone()).collect();
+        let mut result = Vec::new();
+        for p in packages {
+            if !visible.contains(&p) {
+                return Err(CoreError::InvalidInput { detail: format!("app no visible: {p}") });
+            }
+            if !result.contains(&p) { result.push(p); }
+        }
+        state.settings.favorites = result;
+        Ok(())
+    }
+
+    /// Páginas modulares activas en orden: home, apps, search, news, widgets.
+    pub fn set_pages(&self, pages: Vec<String>) -> Result<(), CoreError> {
+        const ALLOWED: &[&str] = &["home", "apps", "search", "news", "widgets"];
+        if pages.is_empty() || pages.len() > 6 || pages.iter().any(|p| !ALLOWED.contains(&p.as_str())) {
+            return Err(CoreError::InvalidInput { detail: "páginas inválidas".into() });
+        }
+        let mut state = lock(&self.state);
+        let mut unique = Vec::new();
+        for p in pages { if !unique.contains(&p) { unique.push(p); } }
+        if !unique.contains(&state.settings.default_page) {
+            state.settings.default_page = unique[0].clone();
+        }
+        state.settings.pages = unique;
+        Ok(())
+    }
+
+    pub fn set_default_page(&self, page: String) -> Result<(), CoreError> {
+        let mut state = lock(&self.state);
+        if !state.settings.pages.contains(&page) {
+            return Err(CoreError::InvalidInput { detail: "esa página no está activa".into() });
+        }
+        state.settings.default_page = page;
+        Ok(())
+    }
+
+    pub fn set_folder_custom(&self, folder_key: String, custom: FolderCustomView) -> Result<(), CoreError> {
+        parse_folder(&folder_key)?;
+        lock(&self.state).settings.folder_custom.insert(folder_key, custom.into());
+        Ok(())
+    }
+
+    pub fn clear_folder_custom(&self, folder_key: String) {
+        lock(&self.state).settings.folder_custom.remove(&folder_key);
+    }
+
+    pub fn set_gesture(&self, gesture: String, action: String) {
+        lock(&self.state).settings.gestures.insert(gesture, action);
+    }
+
+    pub fn set_page_transition(&self, transition: String) {
+        lock(&self.state).settings.page_transition = transition;
+    }
+
+    pub fn set_font(&self, font: String) {
+        lock(&self.state).settings.font_choice = font;
+    }
+
+    pub fn set_font_scale(&self, scale: f32) {
+        lock(&self.state).settings.font_scale = scale.clamp(0.8, 1.4);
+    }
+
+    pub fn set_stickers(&self, stickers: Vec<StickerView>) {
+        lock(&self.state).settings.stickers = stickers.into_iter().map(Into::into).collect();
+    }
+
+    pub fn set_widgets(&self, widgets: Vec<WidgetView>) {
+        lock(&self.state).settings.widgets = widgets.into_iter().map(Into::into).collect();
+    }
+
+    pub fn add_news_feed(&self, url: String) -> Result<(), CoreError> {
+        let url = url.trim().to_string();
+        if !url.starts_with("http://") && !url.starts_with("https://") {
+            return Err(CoreError::InvalidInput { detail: "la fuente debe ser una URL http(s)".into() });
+        }
+        let list = &mut lock(&self.state).settings.news_feeds;
+        if !list.contains(&url) { list.push(url); }
+        Ok(())
+    }
+
+    pub fn remove_news_feed(&self, url: String) {
+        lock(&self.state).settings.news_feeds.retain(|u| u != &url);
+    }
+
+    pub fn add_search_engine(&self, template: String) -> Result<(), CoreError> {
+        let template = template.trim().to_string();
+        if !template.contains("{query}") {
+            return Err(CoreError::InvalidInput { detail: "usa {query} en la plantilla".into() });
+        }
+        let list = &mut lock(&self.state).settings.search_engines;
+        if !list.contains(&template) { list.push(template); }
+        Ok(())
+    }
+
+    pub fn remove_search_engine(&self, template: String) {
+        lock(&self.state).settings.search_engines.retain(|t| t != &template);
+    }
+
+    pub fn set_private_pin(&self, pin: String) -> Result<(), CoreError> {
+        if pin.len() != 4 || !pin.chars().all(|c| c.is_ascii_digit()) {
+            return Err(CoreError::InvalidInput { detail: "el PIN debe tener 4 dígitos".into() });
+        }
+        lock(&self.state).settings.private_pin = hash_pin(&pin);
+        Ok(())
+    }
+
+    pub fn verify_private_pin(&self, pin: String) -> bool {
+        let expected = lock(&self.state).settings.private_pin.clone();
+        !expected.is_empty() && expected == hash_pin(&pin)
+    }
+
+    pub fn has_private_pin(&self) -> bool {
+        !lock(&self.state).settings.private_pin.is_empty()
+    }
+
+    pub fn clear_private_pin(&self) {
+        lock(&self.state).settings.private_pin.clear();
     }
 
     pub fn set_weather_city(&self, city: String) {
@@ -330,6 +584,11 @@ impl Launcher {
     pub fn visible_apps(&self) -> Vec<AppInfo> {
         let state = lock(&self.state);
         state.sorted_visible_apps().into_iter().map(to_info).collect()
+    }
+
+    /// Respuesta rápida para cálculos y conversiones escritos en la búsqueda.
+    pub fn quick_answer(&self, query: String) -> Option<String> {
+        search::quick_answer(&query)
     }
 
     pub fn search_apps(&self, query: String, limit: u32) -> Vec<AppInfo> {
@@ -389,7 +648,7 @@ impl Launcher {
         state
             .apps
             .iter()
-            .filter(|a| !state.is_visible(&a.package))
+            .filter(|a| state.is_visible(&a.package))
             .map(to_info)
             .collect()
     }
@@ -450,6 +709,40 @@ impl Launcher {
             text_argb,
         });
         Ok(id)
+    }
+
+    /// Crea o actualiza un tema por nombre y lo activa (para el tema Ambient del fondo).
+    pub fn upsert_theme(
+        &self,
+        name: String,
+        tint_argb: u32,
+        opacity: f32,
+        border_argb: u32,
+        text_argb: u32,
+    ) -> u64 {
+        let mut state = lock(&self.state);
+        let name = name.trim().to_string();
+        if let Some(theme) = state.themes.iter_mut().find(|t| t.name == name) {
+            theme.tint_argb = tint_argb;
+            theme.opacity = opacity.clamp(0.0, 1.0);
+            theme.border_argb = border_argb;
+            theme.text_argb = text_argb;
+            let id = theme.id;
+            state.active_theme = Some(id);
+            id
+        } else {
+            let id = state.next_theme_id();
+            state.themes.push(StoredTheme {
+                id,
+                name,
+                tint_argb,
+                opacity: opacity.clamp(0.0, 1.0),
+                border_argb,
+                text_argb,
+            });
+            state.active_theme = Some(id);
+            id
+        }
     }
 
     pub fn apply_theme(&self, theme_id: u64) -> Result<(), CoreError> {

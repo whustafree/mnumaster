@@ -737,6 +737,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_active_theme(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_add_news_feed(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_add_search_engine(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_all_folders(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_apply_theme(
@@ -745,9 +749,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_check_contrast(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_clear_folder_custom(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_clear_private_pin(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_default_folder_name(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_export_state(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_has_private_pin(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_hidden_apps(
     ): Int
@@ -761,7 +771,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_persist_to(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_quick_answer(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_reject_proposal(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_remove_news_feed(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_remove_search_engine(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_rename_folder(
     ): Int
@@ -773,19 +789,45 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_category_hidden(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_default_page(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_favorites(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_folder_columns(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_folder_custom(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_font(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_font_scale(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_gesture(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_hidden(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_left_panel_apps(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_page_transition(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_pages(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_private_pin(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_setting(
     ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_stickers(
+    ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_set_weather_city(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_set_widgets(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_settings(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_sync_apps(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_upsert_theme(
+    ): Int
+    external fun uniffi_mnumaster_core_checksum_method_launcher_verify_private_pin(
     ): Int
     external fun uniffi_mnumaster_core_checksum_method_launcher_visible_apps(
     ): Int
@@ -826,6 +868,10 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_mnumaster_core_fn_method_launcher_active_theme(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_add_news_feed(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_add_search_engine(`ptr`: Long,`template`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_all_folders(`ptr`: Long,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_apply_theme(`ptr`: Long,`themeId`: Long,uniffi_out_err: Pointer, 
@@ -834,10 +880,16 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_check_contrast(`ptr`: Long,`textArgb`: Int,`tintArgb`: Int,`opacity`: Float,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_clear_folder_custom(`ptr`: Long,`folderKey`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_clear_private_pin(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_default_folder_name(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`locale`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_export_state(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_has_private_pin(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_mnumaster_core_fn_method_launcher_hidden_apps(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_import_state(`ptr`: Long,`json`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -850,7 +902,13 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_persist_to(`ptr`: Long,`dbPath`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_quick_answer(`ptr`: Long,`query`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_reject_proposal(`ptr`: Long,`id`: Long,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_remove_news_feed(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_remove_search_engine(`ptr`: Long,`template`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_rename_folder(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
@@ -862,20 +920,46 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_set_category_hidden(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_default_page(`ptr`: Long,`page`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_favorites(`ptr`: Long,`packages`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_folder_columns(`ptr`: Long,`columns`: Int,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_folder_custom(`ptr`: Long,`folderKey`: RustBuffer.ByValue,`custom`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_font(`ptr`: Long,`font`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_font_scale(`ptr`: Long,`scale`: Float,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_gesture(`ptr`: Long,`gesture`: RustBuffer.ByValue,`action`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_hidden(`ptr`: Long,`packageName`: RustBuffer.ByValue,`hidden`: Byte,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_left_panel_apps(`ptr`: Long,`packages`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_page_transition(`ptr`: Long,`transition`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_pages(`ptr`: Long,`pages`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_private_pin(`ptr`: Long,`pin`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_setting(`ptr`: Long,`key`: RustBuffer.ByValue,`value`: Byte,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_stickers(`ptr`: Long,`stickers`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_set_weather_city(`ptr`: Long,`city`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_mnumaster_core_fn_method_launcher_set_widgets(`ptr`: Long,`widgets`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_mnumaster_core_fn_method_launcher_settings(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_mnumaster_core_fn_method_launcher_sync_apps(`ptr`: Long,`apps`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_mnumaster_core_fn_method_launcher_upsert_theme(`ptr`: Long,`name`: RustBuffer.ByValue,`tintArgb`: Int,`opacity`: Float,`borderArgb`: Int,`textArgb`: Int,uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_mnumaster_core_fn_method_launcher_verify_private_pin(`ptr`: Long,`pin`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_mnumaster_core_fn_method_launcher_visible_apps(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_mnumaster_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
@@ -1003,6 +1087,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_active_theme() and 0xFFFF) != 28794) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_add_news_feed() and 0xFFFF) != 25342) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_add_search_engine() and 0xFFFF) != 31545) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_all_folders() and 0xFFFF) != 29735) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1015,10 +1105,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_check_contrast() and 0xFFFF) != 54454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_clear_folder_custom() and 0xFFFF) != 40682) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_clear_private_pin() and 0xFFFF) != 15237) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_default_folder_name() and 0xFFFF) != 47250) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_export_state() and 0xFFFF) != 27561) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_has_private_pin() and 0xFFFF) != 34872) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_hidden_apps() and 0xFFFF) != 6727) {
@@ -1039,7 +1138,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_persist_to() and 0xFFFF) != 28041) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_quick_answer() and 0xFFFF) != 27447) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_reject_proposal() and 0xFFFF) != 53721) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_remove_news_feed() and 0xFFFF) != 20045) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_remove_search_engine() and 0xFFFF) != 5194) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_rename_folder() and 0xFFFF) != 13198) {
@@ -1057,7 +1165,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_category_hidden() and 0xFFFF) != 49779) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_default_page() and 0xFFFF) != 3001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_favorites() and 0xFFFF) != 60160) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_folder_columns() and 0xFFFF) != 34536) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_folder_custom() and 0xFFFF) != 24315) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_font() and 0xFFFF) != 13985) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_font_scale() and 0xFFFF) != 34483) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_gesture() and 0xFFFF) != 1537) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_hidden() and 0xFFFF) != 64421) {
@@ -1066,16 +1192,37 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_left_panel_apps() and 0xFFFF) != 12229) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_page_transition() and 0xFFFF) != 1218) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_pages() and 0xFFFF) != 50210) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_private_pin() and 0xFFFF) != 42018) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_setting() and 0xFFFF) != 19063) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_stickers() and 0xFFFF) != 389) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_weather_city() and 0xFFFF) != 55373) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_set_widgets() and 0xFFFF) != 65290) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_settings() and 0xFFFF) != 35254) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_sync_apps() and 0xFFFF) != 12887) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_upsert_theme() and 0xFFFF) != 7797) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_mnumaster_core_checksum_method_launcher_verify_private_pin() and 0xFFFF) != 55882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_mnumaster_core_checksum_method_launcher_visible_apps() and 0xFFFF) != 47780) {
@@ -1541,6 +1688,10 @@ public interface LauncherInterface {
     
     fun `activeTheme`(): GlassThemeView?
     
+    fun `addNewsFeed`(`url`: kotlin.String)
+    
+    fun `addSearchEngine`(`template`: kotlin.String)
+    
     /**
      * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
      */
@@ -1555,12 +1706,18 @@ public interface LauncherInterface {
     
     fun `checkContrast`(`textArgb`: kotlin.UInt, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float): ContrastResult
     
+    fun `clearFolderCustom`(`folderKey`: kotlin.String)
+    
+    fun `clearPrivatePin`()
+    
     fun `defaultFolderName`(`folderKey`: kotlin.String, `locale`: kotlin.String): kotlin.String
     
     /**
      * Estado completo (carpetas, temas, apps ocultas) en JSON. La app lo guarda en su carpeta privada.
      */
     fun `exportState`(): kotlin.String
+    
+    fun `hasPrivatePin`(): kotlin.Boolean
     
     fun `hiddenApps`(): List<AppInfo>
     
@@ -1583,7 +1740,16 @@ public interface LauncherInterface {
      */
     fun `persistTo`(`dbPath`: kotlin.String)
     
+    /**
+     * Respuesta rápida para cálculos y conversiones escritos en la búsqueda.
+     */
+    fun `quickAnswer`(`query`: kotlin.String): kotlin.String?
+    
     fun `rejectProposal`(`id`: kotlin.ULong)
+    
+    fun `removeNewsFeed`(`url`: kotlin.String)
+    
+    fun `removeSearchEngine`(`template`: kotlin.String)
     
     fun `renameFolder`(`folderKey`: kotlin.String, `name`: kotlin.String)
     
@@ -1598,15 +1764,43 @@ public interface LauncherInterface {
     
     fun `setCategoryHidden`(`folderKey`: kotlin.String, `hidden`: kotlin.Boolean)
     
+    fun `setDefaultPage`(`page`: kotlin.String)
+    
+    /**
+     * Reemplaza la fila de favoritos (iconos de la barra) por las apps elegidas, en ese orden.
+     */
+    fun `setFavorites`(`packages`: List<kotlin.String>)
+    
     fun `setFolderColumns`(`columns`: kotlin.UInt)
+    
+    fun `setFolderCustom`(`folderKey`: kotlin.String, `custom`: FolderCustomView)
+    
+    fun `setFont`(`font`: kotlin.String)
+    
+    fun `setFontScale`(`scale`: kotlin.Float)
+    
+    fun `setGesture`(`gesture`: kotlin.String, `action`: kotlin.String)
     
     fun `setHidden`(`packageName`: kotlin.String, `hidden`: kotlin.Boolean)
     
     fun `setLeftPanelApps`(`packages`: List<kotlin.String>)
     
+    fun `setPageTransition`(`transition`: kotlin.String)
+    
+    /**
+     * Páginas modulares activas en orden: home, apps, search, news, widgets.
+     */
+    fun `setPages`(`pages`: List<kotlin.String>)
+    
+    fun `setPrivatePin`(`pin`: kotlin.String)
+    
     fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
     
+    fun `setStickers`(`stickers`: List<StickerView>)
+    
     fun `setWeatherCity`(`city`: kotlin.String)
+    
+    fun `setWidgets`(`widgets`: List<WidgetView>)
     
     fun `settings`(): SettingsView
     
@@ -1614,6 +1808,13 @@ public interface LauncherInterface {
      * Sincroniza la lista de apps instaladas. Las nuevas entran en su carpeta automática.
      */
     fun `syncApps`(`apps`: List<AppInfo>): SyncSummary
+    
+    /**
+     * Crea o actualiza un tema por nombre y lo activa (para el tema Ambient del fondo).
+     */
+    fun `upsertTheme`(`name`: kotlin.String, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float, `borderArgb`: kotlin.UInt, `textArgb`: kotlin.UInt): kotlin.ULong
+    
+    fun `verifyPrivatePin`(`pin`: kotlin.String): kotlin.Boolean
     
     /**
      * Todas las apps visibles, ordenadas por nombre (para el cajón).
@@ -1766,6 +1967,34 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `addNewsFeed`(`url`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_add_news_feed(
+        it,
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(CoreException::class)override fun `addSearchEngine`(`template`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_add_search_engine(
+        it,
+        
+        FfiConverterString.lower(`template`),_status)
+}
+    }
+    
+    
+
+    
     /**
      * Todas las carpetas posibles, aunque estén vacías (para el menú de mover).
      */override fun `allFolders`(`locale`: kotlin.String): List<FolderView> {
@@ -1830,6 +2059,31 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     }
     
 
+    override fun `clearFolderCustom`(`folderKey`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_clear_folder_custom(
+        it,
+        
+        FfiConverterString.lower(`folderKey`),_status)
+}
+    }
+    
+    
+
+    override fun `clearPrivatePin`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_clear_private_pin(
+        it,
+        _status)
+}
+    }
+    
+    
+
     
     @Throws(CoreException::class)override fun `defaultFolderName`(`folderKey`: kotlin.String, `locale`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -1855,6 +2109,19 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     callWithHandle {
     uniffiRustCallWithError(CoreException) { _status ->
     UniffiLib.uniffi_mnumaster_core_fn_method_launcher_export_state(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `hasPrivatePin`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_has_private_pin(
         it,
         _status)
 }
@@ -1956,6 +2223,23 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    /**
+     * Respuesta rápida para cálculos y conversiones escritos en la búsqueda.
+     */override fun `quickAnswer`(`query`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_quick_answer(
+        it,
+        
+        FfiConverterString.lower(`query`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(CoreException::class)override fun `rejectProposal`(`id`: kotlin.ULong)
         = 
     callWithHandle {
@@ -1964,6 +2248,32 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         it,
         
         FfiConverterULong.lower(`id`),_status)
+}
+    }
+    
+    
+
+    override fun `removeNewsFeed`(`url`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_remove_news_feed(
+        it,
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+    
+    
+
+    override fun `removeSearchEngine`(`template`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_remove_search_engine(
+        it,
+        
+        FfiConverterString.lower(`template`),_status)
 }
     }
     
@@ -2049,6 +2359,37 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
 
     
+    @Throws(CoreException::class)override fun `setDefaultPage`(`page`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_default_page(
+        it,
+        
+        FfiConverterString.lower(`page`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Reemplaza la fila de favoritos (iconos de la barra) por las apps elegidas, en ese orden.
+     */
+    @Throws(CoreException::class)override fun `setFavorites`(`packages`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_favorites(
+        it,
+        
+        FfiConverterSequenceString.lower(`packages`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(CoreException::class)override fun `setFolderColumns`(`columns`: kotlin.UInt)
         = 
     callWithHandle {
@@ -2057,6 +2398,61 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         it,
         
         FfiConverterUInt.lower(`columns`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(CoreException::class)override fun `setFolderCustom`(`folderKey`: kotlin.String, `custom`: FolderCustomView)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_folder_custom(
+        it,
+        
+        FfiConverterString.lower(`folderKey`),
+        FfiConverterTypeFolderCustomView.lower(`custom`),_status)
+}
+    }
+    
+    
+
+    override fun `setFont`(`font`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_font(
+        it,
+        
+        FfiConverterString.lower(`font`),_status)
+}
+    }
+    
+    
+
+    override fun `setFontScale`(`scale`: kotlin.Float)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_font_scale(
+        it,
+        
+        FfiConverterFloat.lower(`scale`),_status)
+}
+    }
+    
+    
+
+    override fun `setGesture`(`gesture`: kotlin.String, `action`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_gesture(
+        it,
+        
+        FfiConverterString.lower(`gesture`),
+        FfiConverterString.lower(`action`),_status)
 }
     }
     
@@ -2090,6 +2486,50 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     
 
+    override fun `setPageTransition`(`transition`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_page_transition(
+        it,
+        
+        FfiConverterString.lower(`transition`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Páginas modulares activas en orden: home, apps, search, news, widgets.
+     */
+    @Throws(CoreException::class)override fun `setPages`(`pages`: List<kotlin.String>)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_pages(
+        it,
+        
+        FfiConverterSequenceString.lower(`pages`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(CoreException::class)override fun `setPrivatePin`(`pin`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(CoreException) { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_private_pin(
+        it,
+        
+        FfiConverterString.lower(`pin`),_status)
+}
+    }
+    
+    
+
     
     @Throws(CoreException::class)override fun `setSetting`(`key`: kotlin.String, `value`: kotlin.Boolean)
         = 
@@ -2105,6 +2545,19 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
     
     
 
+    override fun `setStickers`(`stickers`: List<StickerView>)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_stickers(
+        it,
+        
+        FfiConverterSequenceTypeStickerView.lower(`stickers`),_status)
+}
+    }
+    
+    
+
     override fun `setWeatherCity`(`city`: kotlin.String)
         = 
     callWithHandle {
@@ -2113,6 +2566,19 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         it,
         
         FfiConverterString.lower(`city`),_status)
+}
+    }
+    
+    
+
+    override fun `setWidgets`(`widgets`: List<WidgetView>)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_set_widgets(
+        it,
+        
+        FfiConverterSequenceTypeWidgetView.lower(`widgets`),_status)
 }
     }
     
@@ -2142,6 +2608,41 @@ open class Launcher: Disposable, AutoCloseable, LauncherInterface
         it,
         
         FfiConverterSequenceTypeAppInfo.lower(`apps`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Crea o actualiza un tema por nombre y lo activa (para el tema Ambient del fondo).
+     */override fun `upsertTheme`(`name`: kotlin.String, `tintArgb`: kotlin.UInt, `opacity`: kotlin.Float, `borderArgb`: kotlin.UInt, `textArgb`: kotlin.UInt): kotlin.ULong {
+            return FfiConverterULong.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_upsert_theme(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterUInt.lower(`tintArgb`),
+        FfiConverterFloat.lower(`opacity`),
+        FfiConverterUInt.lower(`borderArgb`),
+        FfiConverterUInt.lower(`textArgb`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `verifyPrivatePin`(`pin`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_mnumaster_core_fn_method_launcher_verify_private_pin(
+        it,
+        
+        FfiConverterString.lower(`pin`),_status)
 }
     }
     )
@@ -2299,6 +2800,54 @@ public object FfiConverterTypeContrastResult: FfiConverterRustBuffer<ContrastRes
             FfiConverterDouble.write(value.`ratio`, buf)
             FfiConverterBoolean.write(value.`passes`, buf)
             FfiConverterUInt.write(value.`suggestedTextArgb`, buf)
+    }
+}
+
+
+
+data class FolderCustomView (
+    var `iconPackage`: kotlin.String
+    , 
+    var `tintArgb`: kotlin.UInt?
+    , 
+    var `previewStyle`: kotlin.String
+    , 
+    var `tapFirstApp`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFolderCustomView: FfiConverterRustBuffer<FolderCustomView> {
+    override fun read(buf: ByteBuffer): FolderCustomView {
+        return FolderCustomView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FolderCustomView) = (
+            FfiConverterString.allocationSize(value.`iconPackage`) +
+            FfiConverterOptionalUInt.allocationSize(value.`tintArgb`) +
+            FfiConverterString.allocationSize(value.`previewStyle`) +
+            FfiConverterBoolean.allocationSize(value.`tapFirstApp`)
+    )
+
+    override fun write(value: FolderCustomView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`iconPackage`, buf)
+            FfiConverterOptionalUInt.write(value.`tintArgb`, buf)
+            FfiConverterString.write(value.`previewStyle`, buf)
+            FfiConverterBoolean.write(value.`tapFirstApp`, buf)
     }
 }
 
@@ -2489,6 +3038,46 @@ data class SettingsView (
     var `leftPanelApps`: List<kotlin.String>
     , 
     var `leftPanelDirect`: kotlin.Boolean
+    , 
+    var `favorites`: List<kotlin.String>
+    , 
+    var `pages`: List<kotlin.String>
+    , 
+    var `defaultPage`: kotlin.String
+    , 
+    var `ambientTheme`: kotlin.Boolean
+    , 
+    var `notificationBadges`: kotlin.Boolean
+    , 
+    var `privatePin`: kotlin.String
+    , 
+    var `gestures`: Map<kotlin.String, kotlin.String>
+    , 
+    var `pageTransition`: kotlin.String
+    , 
+    var `grayscale`: kotlin.Boolean
+    , 
+    var `landscapeLayout`: kotlin.Boolean
+    , 
+    var `infiniteScroll`: kotlin.Boolean
+    , 
+    var `fontChoice`: kotlin.String
+    , 
+    var `fontScale`: kotlin.Float
+    , 
+    var `weatherDetails`: kotlin.Boolean
+    , 
+    var `searchEngines`: List<kotlin.String>
+    , 
+    var `newsFeeds`: List<kotlin.String>
+    , 
+    var `stickers`: List<StickerView>
+    , 
+    var `widgets`: List<WidgetView>
+    , 
+    var `widgetStackCover`: kotlin.Boolean
+    , 
+    var `folderCustom`: Map<kotlin.String, FolderCustomView>
     
 ){
     
@@ -2518,6 +3107,26 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterMapStringString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeStickerView.read(buf),
+            FfiConverterSequenceTypeWidgetView.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterMapStringTypeFolderCustomView.read(buf),
         )
     }
 
@@ -2534,7 +3143,27 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterString.allocationSize(value.`weatherCity`) +
             FfiConverterBoolean.allocationSize(value.`drawerSide`) +
             FfiConverterSequenceString.allocationSize(value.`leftPanelApps`) +
-            FfiConverterBoolean.allocationSize(value.`leftPanelDirect`)
+            FfiConverterBoolean.allocationSize(value.`leftPanelDirect`) +
+            FfiConverterSequenceString.allocationSize(value.`favorites`) +
+            FfiConverterSequenceString.allocationSize(value.`pages`) +
+            FfiConverterString.allocationSize(value.`defaultPage`) +
+            FfiConverterBoolean.allocationSize(value.`ambientTheme`) +
+            FfiConverterBoolean.allocationSize(value.`notificationBadges`) +
+            FfiConverterString.allocationSize(value.`privatePin`) +
+            FfiConverterMapStringString.allocationSize(value.`gestures`) +
+            FfiConverterString.allocationSize(value.`pageTransition`) +
+            FfiConverterBoolean.allocationSize(value.`grayscale`) +
+            FfiConverterBoolean.allocationSize(value.`landscapeLayout`) +
+            FfiConverterBoolean.allocationSize(value.`infiniteScroll`) +
+            FfiConverterString.allocationSize(value.`fontChoice`) +
+            FfiConverterFloat.allocationSize(value.`fontScale`) +
+            FfiConverterBoolean.allocationSize(value.`weatherDetails`) +
+            FfiConverterSequenceString.allocationSize(value.`searchEngines`) +
+            FfiConverterSequenceString.allocationSize(value.`newsFeeds`) +
+            FfiConverterSequenceTypeStickerView.allocationSize(value.`stickers`) +
+            FfiConverterSequenceTypeWidgetView.allocationSize(value.`widgets`) +
+            FfiConverterBoolean.allocationSize(value.`widgetStackCover`) +
+            FfiConverterMapStringTypeFolderCustomView.allocationSize(value.`folderCustom`)
     )
 
     override fun write(value: SettingsView, buf: ByteBuffer) {
@@ -2551,6 +3180,79 @@ public object FfiConverterTypeSettingsView: FfiConverterRustBuffer<SettingsView>
             FfiConverterBoolean.write(value.`drawerSide`, buf)
             FfiConverterSequenceString.write(value.`leftPanelApps`, buf)
             FfiConverterBoolean.write(value.`leftPanelDirect`, buf)
+            FfiConverterSequenceString.write(value.`favorites`, buf)
+            FfiConverterSequenceString.write(value.`pages`, buf)
+            FfiConverterString.write(value.`defaultPage`, buf)
+            FfiConverterBoolean.write(value.`ambientTheme`, buf)
+            FfiConverterBoolean.write(value.`notificationBadges`, buf)
+            FfiConverterString.write(value.`privatePin`, buf)
+            FfiConverterMapStringString.write(value.`gestures`, buf)
+            FfiConverterString.write(value.`pageTransition`, buf)
+            FfiConverterBoolean.write(value.`grayscale`, buf)
+            FfiConverterBoolean.write(value.`landscapeLayout`, buf)
+            FfiConverterBoolean.write(value.`infiniteScroll`, buf)
+            FfiConverterString.write(value.`fontChoice`, buf)
+            FfiConverterFloat.write(value.`fontScale`, buf)
+            FfiConverterBoolean.write(value.`weatherDetails`, buf)
+            FfiConverterSequenceString.write(value.`searchEngines`, buf)
+            FfiConverterSequenceString.write(value.`newsFeeds`, buf)
+            FfiConverterSequenceTypeStickerView.write(value.`stickers`, buf)
+            FfiConverterSequenceTypeWidgetView.write(value.`widgets`, buf)
+            FfiConverterBoolean.write(value.`widgetStackCover`, buf)
+            FfiConverterMapStringTypeFolderCustomView.write(value.`folderCustom`, buf)
+    }
+}
+
+
+
+data class StickerView (
+    var `kind`: kotlin.String
+    , 
+    var `content`: kotlin.String
+    , 
+    var `x`: kotlin.Float
+    , 
+    var `y`: kotlin.Float
+    , 
+    var `scale`: kotlin.Float
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStickerView: FfiConverterRustBuffer<StickerView> {
+    override fun read(buf: ByteBuffer): StickerView {
+        return StickerView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+            FfiConverterFloat.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StickerView) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`content`) +
+            FfiConverterFloat.allocationSize(value.`x`) +
+            FfiConverterFloat.allocationSize(value.`y`) +
+            FfiConverterFloat.allocationSize(value.`scale`)
+    )
+
+    override fun write(value: StickerView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`content`, buf)
+            FfiConverterFloat.write(value.`x`, buf)
+            FfiConverterFloat.write(value.`y`, buf)
+            FfiConverterFloat.write(value.`scale`, buf)
     }
 }
 
@@ -2589,6 +3291,49 @@ public object FfiConverterTypeSyncSummary: FfiConverterRustBuffer<SyncSummary> {
     override fun write(value: SyncSummary, buf: ByteBuffer) {
             FfiConverterUInt.write(value.`added`, buf)
             FfiConverterUInt.write(value.`removed`, buf)
+    }
+}
+
+
+
+data class WidgetView (
+    var `provider`: kotlin.String
+    , 
+    var `appWidgetId`: kotlin.Int
+    , 
+    var `page`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeWidgetView: FfiConverterRustBuffer<WidgetView> {
+    override fun read(buf: ByteBuffer): WidgetView {
+        return WidgetView(
+            FfiConverterString.read(buf),
+            FfiConverterInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: WidgetView) = (
+            FfiConverterString.allocationSize(value.`provider`) +
+            FfiConverterInt.allocationSize(value.`appWidgetId`) +
+            FfiConverterString.allocationSize(value.`page`)
+    )
+
+    override fun write(value: WidgetView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`provider`, buf)
+            FfiConverterInt.write(value.`appWidgetId`, buf)
+            FfiConverterString.write(value.`page`, buf)
     }
 }
 
@@ -2702,6 +3447,38 @@ public object FfiConverterTypeCoreError : FfiConverterRustBuffer<CoreException> 
 /**
  * @suppress
  */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalInt: FfiConverterRustBuffer<kotlin.Int?> {
     override fun read(buf: ByteBuffer): kotlin.Int? {
         if (buf.get().toInt() == 0) {
@@ -2724,6 +3501,38 @@ public object FfiConverterOptionalInt: FfiConverterRustBuffer<kotlin.Int?> {
         } else {
             buf.put(1)
             FfiConverterInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
+    override fun read(buf: ByteBuffer): kotlin.String? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterString.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.String?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterString.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.String?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterString.write(value, buf)
         }
     }
 }
@@ -2900,6 +3709,140 @@ public object FfiConverterSequenceTypeGlassThemeView: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeGlassThemeView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStickerView: FfiConverterRustBuffer<List<StickerView>> {
+    override fun read(buf: ByteBuffer): List<StickerView> {
+        val len = buf.getInt()
+        return List<StickerView>(len) {
+            FfiConverterTypeStickerView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StickerView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStickerView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StickerView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStickerView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeWidgetView: FfiConverterRustBuffer<List<WidgetView>> {
+    override fun read(buf: ByteBuffer): List<WidgetView> {
+        val len = buf.getInt()
+        return List<WidgetView>(len) {
+            FfiConverterTypeWidgetView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<WidgetView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeWidgetView.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<WidgetView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeWidgetView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterMapStringString: FfiConverterRustBuffer<Map<kotlin.String, kotlin.String>> {
+    override fun read(buf: ByteBuffer): Map<kotlin.String, kotlin.String> {
+        val len = buf.getInt()
+        return buildMap<kotlin.String, kotlin.String>(len) {
+            repeat(len) {
+                val k = FfiConverterString.read(buf)
+                val v = FfiConverterString.read(buf)
+                this[k] = v
+            }
+        }
+    }
+
+    override fun allocationSize(value: Map<kotlin.String, kotlin.String>): ULong {
+        val spaceForMapSize = 4UL
+        val spaceForChildren = value.map { (k, v) ->
+            FfiConverterString.allocationSize(k) +
+            FfiConverterString.allocationSize(v)
+        }.sum()
+        return spaceForMapSize + spaceForChildren
+    }
+
+    override fun write(value: Map<kotlin.String, kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        // The parens on `(k, v)` here ensure we're calling the right method,
+        // which is important for compatibility with older android devices.
+        // Ref https://blog.danlew.net/2017/03/16/kotlin-puzzler-whose-line-is-it-anyways/
+        value.forEach { (k, v) ->
+            FfiConverterString.write(k, buf)
+            FfiConverterString.write(v, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterMapStringTypeFolderCustomView: FfiConverterRustBuffer<Map<kotlin.String, FolderCustomView>> {
+    override fun read(buf: ByteBuffer): Map<kotlin.String, FolderCustomView> {
+        val len = buf.getInt()
+        return buildMap<kotlin.String, FolderCustomView>(len) {
+            repeat(len) {
+                val k = FfiConverterString.read(buf)
+                val v = FfiConverterTypeFolderCustomView.read(buf)
+                this[k] = v
+            }
+        }
+    }
+
+    override fun allocationSize(value: Map<kotlin.String, FolderCustomView>): ULong {
+        val spaceForMapSize = 4UL
+        val spaceForChildren = value.map { (k, v) ->
+            FfiConverterString.allocationSize(k) +
+            FfiConverterTypeFolderCustomView.allocationSize(v)
+        }.sum()
+        return spaceForMapSize + spaceForChildren
+    }
+
+    override fun write(value: Map<kotlin.String, FolderCustomView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        // The parens on `(k, v)` here ensure we're calling the right method,
+        // which is important for compatibility with older android devices.
+        // Ref https://blog.danlew.net/2017/03/16/kotlin-puzzler-whose-line-is-it-anyways/
+        value.forEach { (k, v) ->
+            FfiConverterString.write(k, buf)
+            FfiConverterTypeFolderCustomView.write(v, buf)
         }
     }
 }

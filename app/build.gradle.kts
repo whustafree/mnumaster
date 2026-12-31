@@ -76,6 +76,7 @@ dependencies {
         artifact { type = "aar" }
     }
     implementation(libs.mlkit.genai.prompt)
+    implementation(libs.androidx.biometric)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(platform(libs.androidx.compose.bom))

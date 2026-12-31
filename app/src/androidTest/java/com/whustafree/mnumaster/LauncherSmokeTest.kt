@@ -5,6 +5,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,7 +43,8 @@ class LauncherSmokeTest {
     fun tappingFolderOpensGlassSheet() {
         rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
         val name = folderNames.first { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText(name).onFirst().performClick()
+        // En Smart Launcher: deslizar hacia arriba sobre la carpeta abre la carpeta
+        rule.onAllNodesWithText(name).onFirst().performTouchInput { swipeUp() }
         rule.waitUntil(timeoutMillis = 8_000) {
             rule.onAllNodesWithText("arrastra una app", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
@@ -87,6 +90,27 @@ class LauncherSmokeTest {
         rule.onNodeWithText(s.getString(R.string.drawer_side)).performClick()
         rule.onNodeWithText(s.getString(R.string.cancel)).performClick()
         rule.onNodeWithText("Todas").assertIsDisplayed()
+    }
+
+    @Test
+    fun favoritesBarIsEditable() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
+        rule.onNodeWithText("✎").performClick()
+        rule.onNodeWithText(s.getString(R.string.edit_favorites)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.add_app)).performClick()
+        rule.onNodeWithText(s.getString(R.string.choose_app)).assertIsDisplayed()
+    }
+
+    @Test
+    fun moreOptionsExposesSmartLauncherFeatures() {
+        val s = InstrumentationRegistry.getInstrumentation().targetContext
+        rule.waitUntil(timeoutMillis = 20_000) { anyFolderVisible() }
+        rule.onAllNodesWithText("⋮").onFirst().performClick()
+        rule.onNodeWithText(s.getString(R.string.more_options)).performClick()
+        rule.onNodeWithText(s.getString(R.string.page_management)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.pin_security)).assertIsDisplayed()
+        rule.onNodeWithText(s.getString(R.string.backup_title)).assertIsDisplayed()
     }
 
     @Test

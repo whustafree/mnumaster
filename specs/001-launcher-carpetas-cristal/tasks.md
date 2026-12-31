@@ -45,6 +45,21 @@
 - [x] T027 Panel izquierdo configurable (`LeftPanel.kt`): deslizando desde el borde izquierdo o tocando ‹ se abren las apps elegidas desde Ajustes, con modo de apertura directa
 - [x] T028 Cajón lateral estilo Smart Launcher (`SideCategoryRail`): 3 estilos configurables (Secciones, Lateral, Lista)
 
+- [x] T029 **Barra de favoritos editable**: `FavoritesSetupSheet` permite añadir, cambiar, reordenar y quitar cualquier app instalada (máx. 6), con botón ✎ en la barra y persistencia en SQLite (`settings.favorites`)
+- [x] T030 Páginas modulares (`PageManagerSheet`, `AnimatedContent`): Inicio, Todas las apps, Búsqueda, Noticias y Widgets; añadir/quitar/reordenar, página predeterminada y transición (slide/fade/zoom/none)
+- [x] T031 Tema Ambient (`AmbientControl`): selector de imagen con Photo Picker sin permisos de almacenamiento, color dominante → tema de cristal; galería ampliada a 6 temas
+- [x] T032 Feed RSS/Atom propio (`RssRepository`, `NewsPage`): añadir fuentes, lectura local e importación/exportación OPML
+- [x] T033 Widgets reales de Android (`WidgetsHost`): `AppWidgetHost`, selector del sistema, pila deslizable y portada recordada
+- [x] T034 Distintivos de notificación locales (`MnuNotificationListener`): sin envío de datos
+- [x] T035 PIN/biometría y Espacio Privado (`Security`): hash FNV del PIN, `KeyguardManager` y detección de perfil privado
+- [x] T036 Personalización por carpeta (`FolderCustomSheet`): icono, tinte, estilo de vista previa y toque = abrir primera app
+- [x] T037 Búsqueda mejorada (`quick_answer` en Rust): cálculos, conversiones y motores web
+- [x] T038 Pegatinas y notas (`Stickers.kt`): pegar desde portapapeles, mover y borrar
+- [x] T039 Copia/restauración con interfaz (`BackupSheet`) mediante SAF
+- [x] T040 Fuentes y escala (`FontSheet`), gestos configurables (`GesturesSheet`), clima detallado, escala de grises, diseño horizontal y scroll infinito
+
+- [x] T041 Alineación de comportamiento con Smart Launcher: toque en carpeta = abrir primera app / deslize hacia arriba = abrir carpeta / pulsación larga = personalizar; **Tema Ambient real** desde `WallpaperManager.getWallpaperColors(FLAG_SYSTEM)` + `OnColorsChangedListener` sin permisos; cajón con todas las apps desde arriba y posición de scroll recordada; deslize horizontal continuo entre páginas; próxima alarma en el reloj; vista previa local de notificaciones al mantener pulsada una app
+
 ## Estado
 
-- Todas las tareas verificadas: 8/8 pruebas en Android 14, 15, 16 (emuladores) y 17 (Motorola Edge 70). Build release firmado instalado y activo como launcher predeterminado en el teléfono.
+- Todas las tareas verificadas: 10/10 pruebas en Android 17 (Motorola Edge 70), lint 0 errores/0 avisos, 36 pruebas Rust. Build release firmado instalado y activo como launcher predeterminado en el teléfono.

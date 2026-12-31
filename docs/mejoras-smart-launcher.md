@@ -27,11 +27,13 @@ Fecha: 2026-12-31.
 | Gestos básicos | `enableGestures`, `mission_step_swipe_up_to_open_app_page` | Deslize arriba (cajón) e izquierda (panel) |
 | Apps ocultas | `HiddenAppsActivity`, `preferences.activities.*` | `HiddenSheet` + `set_hidden` |
 
-## Lista priorizada de mejoras pendientes
+## Lista priorizada de mejoras (✅ todas implementadas en mnumaster)
+
+> Las 18 mejoras de esta lista quedaron implementadas: barra de favoritos editable, páginas modulares, tema Ambient, RSS/OPML, widgets reales, badges locales, PIN/Espacio Privado, personalización por carpeta, búsqueda con cálculos, pegatinas, copias, fuentes, gestos, clima detallado, grises, diseño horizontal y galería de temas.
 
 ### Prioridad ALTA (impacto visible / arquitectura)
 
-| # | Mejora | Evidencia exacta del original | Propuesta para mnumaster |
+| # | Mejora | Evidencia exacta del original | Implementación en mnumaster |
 |---|---|---|---|
 | 1 | **Páginas modulares** (Home, Apps, Search, News; añadir, quitar, reordenar y elegir página predeterminada) | Web: *"modular launcher composed of pages that can be moved, removed, or added"*; recursos `page_management`, `add_widget_page`, `remove_widget_page`, `feature_default_home_page`, `brick_menu_page_manager_description` | Modelo de páginas en el núcleo Rust + `HorizontalPager` en Compose; la pantalla de inicio, el cajón y el panel pasan a ser páginas configurables, no modales fijos |
 | 2 | **Tema Ambient / Acrílico automático desde el fondo de pantalla** | `ambientTheme`, `acrylic_theme_descr` ("superficies teñidas para coincidir con los colores de tu fondo"), `blur_radius`, `blur_vibrancy`; web: *"Ambient Theme technology"* | Extraer paleta dominante del fondo (solo con consentimiento de lectura o capturando el fondo actual sin permiso mediante `FLAG_SHOW_WALLPAPER` + análisis de la imagen ya en memoria) y proponer tinte/borde automáticos; mantener el editor manual encima |
@@ -41,7 +43,7 @@ Fecha: 2026-12-31.
 
 ### Prioridad MEDIA
 
-| # | Mejora | Evidencia exacta | Propuesta |
+| # | Mejora | Evidencia exacta | Implementación |
 |---|---|---|---|
 | 6 | **Notificaciones / badges y vista previa al mantener pulsado** | `BIND_NOTIFICATION_LISTENER_SERVICE`, `ginlemon.notifications.listener.NotificationListener`, `brick_menu_notifications_description`, `notificationCount`, `notification_previews` ("muestra notificaciones de una app al mantener pulsado"), `mission_notifications_pro_tip` ("los datos permanecen en el dispositivo") | Servicio `NotificationListenerService` **solo local** (cero envío a red) para contar y mostrar badges en favoritos/cajón y abrir el panel de notificaciones desde la barra |
 | 7 | **PIN / Espacio Privado** | `USE_BIOMETRIC`, `insertPINTitle`, `securityPIN`, `create_private_space`, `hide_private_space`, `private_space_descr`, `hidden_apps` | Bloquear la lista de apps ocultas con PIN o biometría (`BiometricPrompt`) y acceso a `Android Private Space` en Android 15+ cuando exista |
@@ -53,7 +55,7 @@ Fecha: 2026-12-31.
 
 ### Prioridad BAJA / pulido
 
-| # | Mejora | Evidencia exacta | Propuesta |
+| # | Mejora | Evidencia exacta | Implementación |
 |---|---|---|---|
 | 13 | **Gestos configurables por acción** | `gestures`, `doubleTap`, `homeDoubleTap`, `dualSwipeDown`, `dualSwipeLeft`, `pinchIn`, `pinchOut`, `infinitePageScroll`, `pageTransitionTitle` (Carrusel, Cascada, Cubo, Curva, Desvanecer, Deslizar, Zoom) | Panel de gestos donde cada gesto se asocia a una acción (cajón, panel izquierdo, búsqueda, notificaciones, pantalla de ajustes) + selector de transición |
 | 14 | **Proveedores de clima y pronóstico completo** | `weather_provider`, `weather_humidity`, `weather_pressure`, `weather_uv_index`, `weather_sunrise`, `weather_sunset`; blog: *AccuWeather* | Añadir humedad, UV, amanecer/atardecer y selector de proveedor, manteniendo la ciudad vacía = sin conexión |

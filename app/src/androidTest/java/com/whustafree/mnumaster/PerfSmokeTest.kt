@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -37,7 +39,7 @@ class PerfSmokeTest {
 
         val t1 = System.nanoTime()
         val name = folders.first { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText(name).onFirst().performClick()
+        rule.onAllNodesWithText(name).onFirst().performTouchInput { swipeUp() }
         rule.waitUntil(timeoutMillis = 10_000) {
             rule.onAllNodesWithText("arrastra una app", substring = true).fetchSemanticsNodes().isNotEmpty()
         }

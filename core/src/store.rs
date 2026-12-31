@@ -118,7 +118,15 @@ pub(crate) fn load_from(path: &str, state: &mut State) -> Result<(), String> {
 
     state.apps = apps;
     state.layout = Layout { assignments };
-    state.themes = if themes.is_empty() { crate::ffi::default_themes() } else { themes };
+    let mut merged = crate::ffi::default_themes();
+    for theme in themes {
+        if let Some(slot) = merged.iter_mut().find(|t| t.id == theme.id) {
+            *slot = theme;
+        } else {
+            merged.push(theme);
+        }
+    }
+    state.themes = merged;
     state.active_theme = active_theme.or(Some(1));
     state.hidden = hidden;
     state.settings = settings;

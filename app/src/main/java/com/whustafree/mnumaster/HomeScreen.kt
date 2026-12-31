@@ -65,15 +65,21 @@ internal fun HomeScreen(
     onOpenDrawer: () -> Unit,
     onOpenLeftPanel: () -> Unit,
     onOpenMenu: () -> Unit,
+    onNextPage: () -> Unit,
+    onPrevPage: () -> Unit,
     onLaunchApp: (String) -> Unit,
+    onEditFavorites: () -> Unit,
+    onWeatherClick: () -> Unit,
+    onGesture: (String) -> Unit,
+    badges: Map<String, Int>,
     weather: String?,
 ) {
     val context = LocalContext.current
     val pm = context.packageManager
-    LaunchedEffect(folders) {
+    LaunchedEffect(folders, settings.favorites) {
         // Solo decodificamos al arrancar los iconos que se ven en la home;
         // el resto se cargan en segundo plano cuando se abre el cajón.
-        AppIcons.ensure(context, pm, folders.flatMap { it.packages.take(4) } + FAVORITE_HINTS)
+        AppIcons.ensure(context, pm, folders.flatMap { it.packages.take(4) } + settings.favorites + FAVORITE_HINTS)
     }
 
     WallpaperBackground {
@@ -86,7 +92,10 @@ internal fun HomeScreen(
                     detectVerticalDragGestures { change, dragAmount ->
                         if (dragAmount < -18f) {
                             change.consume()
-                            onOpenDrawer()
+                            onGesture("swipe_up")
+                        } else if (dragAmount > 18f) {
+                            change.consume()
+                            onGesture("swipe_down")
                         }
                     }
                 }
@@ -95,15 +104,21 @@ internal fun HomeScreen(
                         val startX = change.position.x - dragAmount
                         if (dragAmount > 18f && startX < 120f) {
                             change.consume()
-                            if (settings.leftPanelDirect && settings.leftPanelApps.isNotEmpty()) {
-                                onLaunchApp(settings.leftPanelApps.first())
-                            } else {
-                                onOpenLeftPanel()
-                            }
+                            onGesture("swipe_right")
+                        } else if (dragAmount < -40f && startX > 150f) {
+                            change.consume()
+                            onNextPage()
+                        } else if (dragAmount > 40f && startX > 150f) {
+                            change.consume()
+                            onPrevPage()
                         }
                     }
                 }
-                .combinedClickable(onClick = {}, onLongClick = onOpenMenu),
+                .combinedClickable(
+                    onClick = {},
+                    onDoubleClick = { onGesture("double_tap") },
+                    onLongClick = onOpenMenu,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
@@ -142,7 +157,12 @@ internal fun HomeScreen(
                     textAlign = TextAlign.Center,
                 )
             }
-            if (settings.showClock) ClockHeader(small = settings.clockSmall, weather = weather)
+            if (settings.showClock) ClockHeader(
+                small = settings.clockSmall,
+                weather = weather,
+                scale = settings.fontScale,
+                onWeatherClick = onWeatherClick,
+            )
             Spacer(Modifier.weight(1f))
 
             CategoryShelf(
@@ -151,11 +171,19 @@ internal fun HomeScreen(
                 settings = settings,
                 onOpenFolder = onOpenFolder,
                 onFolderOptions = onFolderOptions,
+                onLaunchApp = onLaunchApp,
             )
 
             if (settings.showFavorites) {
                 Spacer(Modifier.height(20.dp))
-                FavoritesRow(pm = pm, context = context)
+                FavoritesRow(
+                    packages = settings.favorites,
+                    onLaunch = onLaunchApp,
+                    onEdit = onEditFavorites,
+                    badges = badges,
+                    showBadges = settings.notificationBadges,
+                    color = GlassPalette.text(theme),
+                )
             }
             if (settings.showSearchBar) {
                 Spacer(Modifier.height(18.dp))
@@ -169,7 +197,7 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun ClockHeader(small: Boolean, weather: String?) {
+private fun ClockHeader(small: Boolean, weather: String?, scale: Float, onWeatherClick: () -> Unit) {
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -182,7 +210,13 @@ private fun ClockHeader(small: Boolean, weather: String?) {
     val pattern = if (platformLocale.language.startsWith("es")) "EEEE, d 'de' MMMM" else "EEEE, MMMM d"
     val date = SimpleDateFormat(pattern, platformLocale).format(now)
         .replaceFirstChar { it.uppercase() }
-    val size = if (small) 52.sp else 80.sp
+    val context = LocalContext.current
+    val alarm = runCatching {
+        val am = context.getSystemService(android.app.AlarmManager::class.java)
+        am?.nextAlarmClock?.triggerTime
+    }.getOrNull()
+    val alarmLabel = alarm?.let { "  ⏰ " + SimpleDateFormat("HH:mm", platformLocale).format(Date(it)) }.orEmpty()
+    val size = (if (small) 52.sp else 80.sp) * scale
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = time,
@@ -192,10 +226,11 @@ private fun ClockHeader(small: Boolean, weather: String?) {
             lineHeight = (size.value + 4).sp,
         )
         Text(
-            text = if (weather != null) "$date  ·  🌙 $weather" else date,
+            text = (if (weather != null) "$date  ·  🌙 $weather" else date) + alarmLabel,
             color = Color.White.copy(alpha = 0.92f),
-            fontSize = if (small) 14.sp else 18.sp,
+            fontSize = (if (small) 14.sp else 18.sp) * scale,
             fontWeight = FontWeight.Medium,
+            modifier = Modifier.clickable(onClick = onWeatherClick),
         )
     }
 }
@@ -207,6 +242,7 @@ private fun CategoryShelf(
     settings: SettingsView,
     onOpenFolder: (FolderView) -> Unit,
     onFolderOptions: (FolderView) -> Unit,
+    onLaunchApp: (String) -> Unit,
 ) {
     val columns = settings.folderColumns.toInt().coerceIn(2, 4)
     val rows = folders.chunked(columns)
@@ -221,12 +257,21 @@ private fun CategoryShelf(
                 verticalAlignment = Alignment.Top,
             ) {
                 row.forEach { folder ->
+                    val custom = settings.folderCustom[folder.key]
                     FolderCluster(
                         folder = folder,
                         theme = theme,
+                        custom = custom,
                         showLabel = settings.showFolderLabels,
-                        blur = settings.glassBlur,
-                        onClick = { onOpenFolder(folder) },
+                        labelScale = settings.fontScale,
+                        onClick = {
+                            if (custom?.tapFirstApp != false && folder.packages.isNotEmpty()) {
+                                onLaunchApp(folder.packages.first())
+                            } else {
+                                onOpenFolder(folder)
+                            }
+                        },
+                        onSwipeUp = { onOpenFolder(folder) },
                         onLongClick = { onFolderOptions(folder) },
                     )
                 }
@@ -239,35 +284,50 @@ private fun CategoryShelf(
 private fun FolderCluster(
     folder: FolderView,
     theme: GlassThemeView?,
+    custom: uniffi.mnumaster_core.FolderCustomView?,
     showLabel: Boolean,
-    blur: Boolean,
+    labelScale: Float,
     onClick: () -> Unit,
+    onSwipeUp: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(96.dp)
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { change, dragAmount ->
+                    if (dragAmount < -18f) {
+                        change.consume()
+                        onSwipeUp()
+                    }
+                }
+            }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
+        val tint = custom?.tintArgb?.let { Color(it.toInt()).copy(alpha = 0.7f) }
         GlassBox(
             theme = theme,
             radius = 22.dp,
+            tintOverride = tint,
             modifier = Modifier.size(76.dp),
         ) {
-            val preview = folder.packages.take(4)
+            val iconPkg = custom?.iconPackage
+            val preview = if (!iconPkg.isNullOrBlank()) listOf(iconPkg) else folder.packages.take(4)
             if (preview.size == 1) {
                 AppIcon(packageName = preview[0], modifier = Modifier.size(48.dp))
             } else {
+                val pad = if (custom?.previewStyle == "unclipped") 2.dp else 9.dp
+                val iconSize = if (custom?.previewStyle == "contained") 22.dp else 26.dp
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(9.dp),
+                    modifier = Modifier.fillMaxSize().padding(pad),
                     verticalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-                        preview.take(2).forEach { AppIcon(it, Modifier.size(26.dp)) }
+                        preview.take(2).forEach { AppIcon(it, Modifier.size(iconSize)) }
                     }
                     Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-                        preview.drop(2).take(2).forEach { AppIcon(it, Modifier.size(26.dp)) }
+                        preview.drop(2).take(2).forEach { AppIcon(it, Modifier.size(iconSize)) }
                     }
                 }
             }
@@ -277,7 +337,7 @@ private fun FolderCluster(
             Text(
                 text = folder.name,
                 color = Color.White,
-                fontSize = 12.sp,
+                fontSize = 12.sp * labelScale,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 textAlign = TextAlign.Center,
@@ -287,28 +347,60 @@ private fun FolderCluster(
 }
 
 @Composable
-private fun FavoritesRow(pm: PackageManager, context: Context) {
-    val installed by produceState(initialValue = emptyList<String>()) {
-        value = FAVORITE_HINTS.filter {
-            runCatching { pm.getLaunchIntentForPackage(it) != null }.getOrDefault(false)
-        }.take(4)
-    }
-    if (installed.isEmpty()) return
+private fun FavoritesRow(
+    packages: List<String>,
+    onLaunch: (String) -> Unit,
+    onEdit: () -> Unit,
+    badges: Map<String, Int>,
+    showBadges: Boolean,
+    color: Color,
+) {
+    if (packages.isEmpty()) return
     Row(
-        horizontalArrangement = Arrangement.spacedBy(28.dp),
+        horizontalArrangement = Arrangement.spacedBy(22.dp),
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(24.dp))
             .background(Color(0x22000000))
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 18.dp, vertical = 10.dp),
     ) {
-        installed.forEach { pkg ->
-            AppIcon(
-                packageName = pkg,
-                modifier = Modifier
-                    .size(54.dp)
-                    .clickable { pm.getLaunchIntentForPackage(pkg)?.let { context.startActivity(it) } },
-            )
+        packages.forEach { pkg ->
+            Box(
+                modifier = Modifier.combinedClickable(
+                    onClick = { onLaunch(pkg) },
+                    onLongClick = onEdit,
+                ),
+            ) {
+                AppIcon(pkg, Modifier.size(54.dp))
+                val count = badges[pkg] ?: 0
+                if (showBadges && count > 0) {
+                    Text(
+                        text = if (count > 9) "9+" else count.toString(),
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFFE53935))
+                            .padding(top = 3.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
         }
+        Text(
+            text = "✎",
+            color = color.copy(alpha = 0.7f),
+            fontSize = 18.sp,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0x33000000))
+                .clickable(onClick = onEdit)
+                .padding(top = 3.dp),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

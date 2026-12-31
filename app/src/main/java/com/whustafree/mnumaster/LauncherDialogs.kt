@@ -58,12 +58,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.mnumaster_core.AppInfo
 import uniffi.mnumaster_core.FolderView
 import uniffi.mnumaster_core.GlassThemeView
 import uniffi.mnumaster_core.Launcher
 import uniffi.mnumaster_core.ProposalView
+import uniffi.mnumaster_core.SettingsView
 
 @Composable
 internal fun FolderSheet(
@@ -135,13 +137,14 @@ internal fun DrawerSheet(
     onMenu: () -> Unit,
     listMode: Boolean,
     sideMode: Boolean,
+    listState: androidx.compose.foundation.lazy.LazyListState,
 ) {
     val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var allApps by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var results by remember { mutableStateOf<List<AppInfo>>(emptyList()) }
     var contacts by remember { mutableStateOf<List<ContactItem>>(emptyList()) }
-    var showAll by remember { mutableStateOf(false) }
     var showMoreContacts by remember { mutableStateOf(false) }
     var sideKey by remember { mutableStateOf<String?>(null) }
     val requestPermissions = rememberLauncherForActivityResult(
@@ -305,8 +308,9 @@ internal fun DrawerSheet(
                     }
                 }
             } else {
-                // Cajón clásico: secciones apiladas con encabezado y divisor
-                LazyColumn(Modifier.weight(1f)) {
+                // Cajón estilo Smart Launcher: contactos + TODAS LAS APLICACIONES completas desde arriba,
+                // conservando la posición de scroll al volver a abrir.
+                LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
                     if (contacts.isNotEmpty()) {
                         item {
                             SectionHeader(
@@ -348,43 +352,19 @@ internal fun DrawerSheet(
                     item {
                         SectionHeader(
                             title = stringResource(R.string.all_apps_section),
-                            action = if (showAll) stringResource(R.string.show_less) else stringResource(R.string.show_more),
+                            action = stringResource(R.string.show_less),
                             color = text,
-                            onAction = { showAll = !showAll },
+                            onAction = { scope.launch { listState.animateScrollToItem(0) } },
                         )
                     }
-                    val shown = if (showAll) results else results.take(16)
                     item {
                         AppGridSection(
-                            apps = shown,
+                            apps = results,
                             labels = labels,
                             color = text,
                             listMode = listMode,
                             onLaunch = launch,
                             onLongClick = onAppLongClick,
-                        )
-                    }
-                    for (folder in folders) {
-                        val pkgs = folder.packages.mapNotNull { pkg -> results.firstOrNull { it.packageName == pkg } }
-                        if (pkgs.isEmpty()) continue
-                        item { SectionHeader(folder.name.uppercase(), "${pkgs.size}", text, null) }
-                        item {
-                            AppGridSection(
-                                apps = pkgs,
-                                labels = labels,
-                                color = text,
-                                listMode = listMode,
-                                onLaunch = launch,
-                                onLongClick = onAppLongClick,
-                            )
-                        }
-                    }
-                    item {
-                        Text(
-                            stringResource(R.string.ai_hint),
-                            color = text.copy(alpha = 0.55f),
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(vertical = 16.dp),
                         )
                     }
                 }
@@ -648,11 +628,14 @@ internal fun ThemesSheet(
     version: Int,
     onApply: (ULong) -> Unit,
     onSave: (String, UInt, Float, UInt, UInt) -> Unit,
+    ambient: (String, UInt, Float, UInt, UInt) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var themes by remember { mutableStateOf<List<GlassThemeView>>(emptyList()) }
+    var ambientSettings by remember { mutableStateOf<SettingsView?>(null) }
     LaunchedEffect(version) {
         themes = withContext(Dispatchers.IO) { launcher.listThemes() }
+        ambientSettings = withContext(Dispatchers.IO) { launcher.settings() }
     }
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
@@ -746,6 +729,16 @@ internal fun ThemesSheet(
                                     .clickable { border = preset.toLong() },
                             )
                         }
+                    }
+                    ambientSettings?.let { s ->
+                        AmbientControl(
+                            launcher = launcher,
+                            settings = s,
+                            theme = theme,
+                            onGenerated = { name, tint, opacity, border, text ->
+                                ambient(name, tint, opacity, border, text)
+                            },
+                        )
                     }
                     Text(stringResource(R.string.theme_text), color = GlassPalette.text(theme))
                     Row {

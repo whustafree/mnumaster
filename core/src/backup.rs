@@ -13,6 +13,46 @@ pub struct StoredTheme {
     pub text_argb: u32,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct FolderCustom {
+    #[serde(default)]
+    pub icon_package: String,
+    #[serde(default)]
+    pub tint_argb: Option<u32>,
+    #[serde(default = "default_preview_style")]
+    pub preview_style: String,
+    #[serde(default)]
+    pub tap_first_app: bool,
+}
+
+fn default_preview_style() -> String { "clipped".into() }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct Sticker {
+    #[serde(default)]
+    pub kind: String,
+    #[serde(default)]
+    pub content: String,
+    #[serde(default)]
+    pub x: f32,
+    #[serde(default)]
+    pub y: f32,
+    #[serde(default = "default_scale")]
+    pub scale: f32,
+}
+
+fn default_scale() -> f32 { 1.0 }
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct WidgetPlacement {
+    #[serde(default)]
+    pub provider: String,
+    #[serde(default)]
+    pub app_widget_id: i32,
+    #[serde(default)]
+    pub page: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LauncherSettings {
     pub show_clock: bool,
@@ -32,7 +72,53 @@ pub struct LauncherSettings {
     pub left_panel_apps: Vec<String>,
     #[serde(default)]
     pub left_panel_direct: bool,
+    #[serde(default)]
+    pub favorites: Vec<String>,
+    #[serde(default = "default_pages")]
+    pub pages: Vec<String>,
+    #[serde(default = "default_page")]
+    pub default_page: String,
+    #[serde(default)]
+    pub ambient_theme: bool,
+    #[serde(default)]
+    pub notification_badges: bool,
+    #[serde(default)]
+    pub private_pin: String,
+    #[serde(default)]
+    pub gestures: std::collections::BTreeMap<String, String>,
+    #[serde(default = "default_transition")]
+    pub page_transition: String,
+    #[serde(default)]
+    pub grayscale: bool,
+    #[serde(default)]
+    pub landscape_layout: bool,
+    #[serde(default)]
+    pub infinite_scroll: bool,
+    #[serde(default = "default_font")]
+    pub font_choice: String,
+    #[serde(default = "default_font_scale")]
+    pub font_scale: f32,
+    #[serde(default)]
+    pub weather_details: bool,
+    #[serde(default)]
+    pub search_engines: Vec<String>,
+    #[serde(default)]
+    pub news_feeds: Vec<String>,
+    #[serde(default)]
+    pub stickers: Vec<Sticker>,
+    #[serde(default)]
+    pub widgets: Vec<WidgetPlacement>,
+    #[serde(default)]
+    pub widget_stack_cover: bool,
+    #[serde(default)]
+    pub folder_custom: std::collections::BTreeMap<String, FolderCustom>,
 }
+
+fn default_pages() -> Vec<String> { vec!["home".into(), "apps".into(), "search".into(), "news".into()] }
+fn default_page() -> String { "home".into() }
+fn default_transition() -> String { "slide".into() }
+fn default_font() -> String { "system".into() }
+fn default_font_scale() -> f32 { 1.0 }
 
 impl Default for LauncherSettings {
     fn default() -> Self {
@@ -50,6 +136,26 @@ impl Default for LauncherSettings {
             drawer_side: false,
             left_panel_apps: Vec::new(),
             left_panel_direct: false,
+            favorites: Vec::new(),
+            pages: default_pages(),
+            default_page: default_page(),
+            ambient_theme: false,
+            notification_badges: false,
+            private_pin: String::new(),
+            gestures: std::collections::BTreeMap::new(),
+            page_transition: default_transition(),
+            grayscale: false,
+            landscape_layout: false,
+            infinite_scroll: false,
+            font_choice: default_font(),
+            font_scale: default_font_scale(),
+            weather_details: false,
+            search_engines: Vec::new(),
+            news_feeds: Vec::new(),
+            stickers: Vec::new(),
+            widgets: Vec::new(),
+            widget_stack_cover: false,
+            folder_custom: std::collections::BTreeMap::new(),
         }
     }
 }
